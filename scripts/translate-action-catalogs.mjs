@@ -71,16 +71,16 @@ async function main() {
         const result=(await translate(batch.map(item=>item.text).join('\n'),locale)).split(/\r?\n/);
         if (result.length!==batch.length) throw new Error('Line count mismatch');
         for(let i=0;i<batch.length;i++) {
-          try {accept(batch[i],result[i]);} catch {failures.push(batch[i]);}
+          try {accept(batch[i],result[i]);} catch (error) {console.warn('accept failed:', error?.message); failures.push(batch[i]);}
         }
-      } catch { failures.push(...batch); }
+      } catch (error) { console.warn(`batch failed (${locale}):`, error?.message); failures.push(...batch); }
       save();
       console.log(`${locale}: ${done}/${groups.size}, retry ${failures.length}`);
       await sleep(150);
     }
     const unresolved=[];
     for (const item of failures) {
-      try {accept(item,await translate(item.text,locale));} catch {unresolved.push(item);}
+      try {accept(item,await translate(item.text,locale));} catch (error) {console.warn(`unresolved (${locale}):`, error?.message); unresolved.push(item);}
       save();
       await sleep(150);
     }

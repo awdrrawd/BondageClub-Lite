@@ -47,7 +47,7 @@ export class BcLiteClient {
   }
   private publishMessage(message: DisplayMessage): void {
     for (const listener of this.messageListeners) {
-      try { listener(message); } catch { /* Extensions cannot interrupt the client. */ }
+      try { listener(message); } catch (error) { console.warn('[BCLite] message listener failed', error); /* Extensions cannot interrupt the client. */ }
     }
   }
   private state = initialSnapshot();
@@ -289,10 +289,12 @@ export class BcLiteClient {
     try {
       const response = await fetch("/api/relay-status", { cache: "no-store", signal: AbortSignal.timeout(10_000) });
       const data = await response.json();
-      if (!response.ok || data.service !== "bc-lite-relay" || data.version !== 1) throw new Error();
+      if (!response.ok || data.service !== "bc-lite-relay" || data.version !== 1) throw new Error(`Relay status check failed (HTTP ${response.status})`);
       if (this.credentials !== attempt) return;
       this.connectSocket();
-    } catch {
+    } catch (error) {
+      // connectSocket() also runs inside this try, so keep the real cause in the console.
+      console.warn('[BCLite] relay connection setup failed', error);
       if (this.credentials !== attempt) return;
       this.credentials = null;
       this.patch({ phase: "error", status: t("m183") });
@@ -648,7 +650,7 @@ export class BcLiteClient {
       if (data && !data.BeepType && this.summonRule.enabled && this.summonAllowed(data.MemberNumber!) && typeof data.Message === "string" && (data.Message.trim().toLowerCase() === "summon" || data.Message.toLowerCase().startsWith((bcxSummon(this.state)?.text || "\u0000").toLowerCase())) && typeof data.ChatRoomName === "string" && data.ChatRoomName.trim() && data.ChatRoomName.length <= 100 && ["X", "M", ""].includes(data.ChatRoomSpace ?? "invalid")) {
         this.patch({ summon: { sender: data.MemberNumber!, room: data.ChatRoomName, space: data.ChatRoomSpace!, expires: Date.now() + ((bcxSummon(this.state)?.seconds || 0) + 60) * 1000 } });
         if (this.summonTimer !== null) window.clearTimeout(this.summonTimer);
-        this.summonTimer = window.setTimeout(() => { this.summonTimer = null; try { this.acceptSummon(); } catch { this.dismissSummon(); } }, (bcxSummon(this.state)?.seconds || 0) * 1000);
+        this.summonTimer = window.setTimeout(() => { this.summonTimer = null; try { this.acceptSummon(); } catch (error) { console.warn('[BCLite] summon accept failed', error); this.dismissSummon(); } }, (bcxSummon(this.state)?.seconds || 0) * 1000);
       }
       if (data?.BeepType === "afcBeep") {
         if (!afcLovers(this.state.player).some(lover => lover.memberNumber === data.MemberNumber)) return;

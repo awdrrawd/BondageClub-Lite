@@ -88,7 +88,7 @@ export function createMonitor({fetcher=(...args)=>fetch(...args), clock=()=>Date
           const expires=Date.parse(data.updatedAt)+TTL;
           if (expires>clock()) return {data,expires};
         }
-      } catch { /* Cache is an optimization, not an availability requirement. */ }
+      } catch (error) { console.warn('[monitor] cache read failed', error?.name, error?.message); /* Cache is an optimization, not an availability requirement. */ }
       const historyRequest = historyQuery(dataset,now);
       const historyPromise = (async()=>{
         try {
@@ -101,7 +101,7 @@ export function createMonitor({fetcher=(...args)=>fetch(...args), clock=()=>Date
           const body=await res.json();
           if(body.errors?.length) throw new Error('history query');
           return summarizeHistory(body.data?.viewer?.accounts?.[0],historyRequest.variables);
-        } catch { return {state:'unavailable'}; }
+        } catch (error) { console.warn('[monitor] history query failed', error?.name, error?.message); return {state:'unavailable'}; }
       })();
       let data, reason = 'network';
       try {
@@ -124,13 +124,15 @@ export function createMonitor({fetcher=(...args)=>fetch(...args), clock=()=>Date
         }
         reason = 'response_shape';
         data=summarize(body.data?.viewer?.accounts?.[0],now,label);
-      } catch {
+      } catch (error) {
+        // Log only the classified reason and error name/message; never the token or raw response.
+        console.warn('[monitor] analytics query failed', reason, error?.name, error?.message);
         // Never send CF errors, token, script identifiers or raw response fields to visitors.
         data={state:'unavailable',reason,project:label,updatedAt:new Date(now).toISOString()};
       }
       const history = await historyPromise;
       if(data.state === 'ready' || data.state === 'no_data') data.history=history;
-      try { await cache?.put(cacheKey,new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=300'}})); } catch {}
+      try { await cache?.put(cacheKey,new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=300'}})); } catch (error) { console.warn('[monitor] cache write failed', error?.name, error?.message); }
       return {data,expires:now+TTL};
     })();
     const current=pending;

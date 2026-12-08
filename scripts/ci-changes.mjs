@@ -14,7 +14,8 @@ export function classify(eventName, event, diff) {
       ![base, head].every(sha => /^[a-f0-9]{40}$/i.test(sha ?? '') && !/^0+$/.test(sha))) return true;
   try {
     return needsFullCheck(diff(base, head, eventName === 'pull_request'));
-  } catch {
+  } catch (error) {
+    console.warn('無法取得 diff，改跑完整檢查：', error?.message);
     return true; // Missing history must never bypass verification.
   }
 }

@@ -57,8 +57,8 @@ export function createExtensionAPI(client: ExtensionClient) {
             const event = Object.freeze({ id: message.id, kind: classifyMessage(message), type: message.type, text: message.text,
               sender: message.sender, target: message.target ?? null, self: message.sender === state.player?.MemberNumber,
               room: message.roomName ?? null, timestamp: message.time.getTime(), key: message.translation?.content ?? null });
-            try { void Promise.resolve(callback(event)).catch(() => console.warn(`BCLite plugin ${id}: message callback failed`)); }
-            catch { console.warn(`BCLite plugin ${id}: message callback failed`); }
+            try { void Promise.resolve(callback(event)).catch(error => console.warn(`BCLite plugin ${id}: message callback failed`, error)); }
+            catch (error) { console.warn(`BCLite plugin ${id}: message callback failed`, error); }
           });
           const remove = () => { off(); subscriptions.delete(remove); };
           subscriptions.add(remove);
