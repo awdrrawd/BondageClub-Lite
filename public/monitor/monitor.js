@@ -116,8 +116,8 @@
   async function refresh(){
     if(busy||document.hidden||Date.now()-lastAttempt<60000)return;
     busy=true;lastAttempt=Date.now();render();
-    try{const res=await fetch('/api/monitor',{signal:AbortSignal.timeout(15000)});if(!res.ok)throw new Error();current=await res.json();}
-    catch{current={state:'unavailable'};}
+    try{const res=await fetch('/api/monitor',{signal:AbortSignal.timeout(15000)});if(!res.ok)throw new Error('HTTP '+res.status);current=await res.json();}
+    catch(error){console.warn('[monitor] refresh failed',error);current={state:'unavailable'};}
     finally{busy=false;render();setTimeout(()=>{$('refresh').disabled=busy},60000);}
   }
   $('refresh').addEventListener('click',refresh);$('language').addEventListener('click',()=>{zh=!zh;render()});

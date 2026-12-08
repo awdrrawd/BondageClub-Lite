@@ -41,7 +41,7 @@ ${sections.map(([title, entries]) => `\n### ${title}（${entries.length}）\n${l
 > 處理方式見 docs/automation.md 的「BC 判定資料落後檢查」：重新產生資料、審查差異後提交；若只有判定函式變動，檢視 native.ts 後再更新基準。
 > 此 issue 會在內容改變時更新，差異消失後自動關閉。`;
 
-try { gh('label', 'create', 'bc-native', '--color', 'FBCA04', '--description', 'BC 判定資料落後提醒'); } catch {}
+try { gh('label', 'create', 'bc-native', '--color', 'FBCA04', '--description', 'BC 判定資料落後提醒'); } catch (error) { console.warn('建立 label 失敗（若已存在可忽略；權限不足則需處理）：', String(error.stderr || error.message).trim()); }
 const open = JSON.parse(gh('issue', 'list', '--label', 'bc-native', '--state', 'open', '--json', 'number,body', '--limit', '1'));
 const existing = open[0];
 const tmp = process.env.RUNNER_TEMP ? process.env.RUNNER_TEMP + '/bc-native-body.md' : 'bc-native-body.md';

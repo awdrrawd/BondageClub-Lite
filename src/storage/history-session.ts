@@ -50,7 +50,7 @@ export class HistorySession {
   }
   private enqueue(task: () => Promise<void>): Promise<void> {
     const next = this.queue.then(task);
-    this.queue = next.catch(() => { this.failed(); });
+    this.queue = next.catch(error => { console.warn('[BCLite] history write failed', error); this.failed(); });
     return this.queue;
   }
   observe(state: Readonly<ClientSnapshot>): void {
@@ -174,7 +174,7 @@ export class HistorySession {
     this.archiveGeneration++;
     const owner = this.owner;
     await this.flush(); this.policy = historyPolicy(policy);
-    try { localStorage.setItem('bc-lite-history-policy-v1', JSON.stringify(this.policy)); } catch { this.failed(); }
+    try { localStorage.setItem('bc-lite-history-policy-v1', JSON.stringify(this.policy)); } catch (error) { console.warn('[BCLite] history policy save failed', error); this.failed(); }
     this.merge({messages:[],contacts:[]});
     if (this.store) await this.store.prune(owner, this.policy);
     this.changed();
@@ -295,7 +295,7 @@ export class HistorySession {
         else await this.store.prune(owner,this.policy,Date.now(),true);
       }
     });
-    this.queue=task.catch(()=>this.failed());
+    this.queue=task.catch(error=>{console.warn('[BCLite] history clear failed',error);this.failed();});
     return task;
   }
 }

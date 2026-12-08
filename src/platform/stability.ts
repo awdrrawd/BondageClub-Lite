@@ -24,7 +24,7 @@ export class StabilityControls {
       this.lock = lock;
       this.show(t("stability.awakeOn"));
       lock.addEventListener("release", () => { if (this.lock === lock) { this.lock = null; this.show(t("stability.awakeReleased")); } });
-    } catch { this.show(t("stability.unsupported")); }
+    } catch (error) { console.warn('[BCLite] wake lock failed', error); this.show(t("stability.unsupported")); }
     finally { this.acquiring = false; }
   }
   stop(): void {
@@ -75,7 +75,7 @@ export class StabilityControls {
     };
     const play = button("stability.play", () => {
       if (!this.audio?.src) { this.show(t("stability.selectedNeeded")); return; }
-      void this.audio.play().catch(() => this.show(t("stability.audioError")));
+      void this.audio.play().catch(error => { console.warn('[BCLite] audio playback failed', error); this.show(t("stability.audioError")); });
     });
     const pause = button("stability.pause", () => this.audio?.pause());
     const status = document.createElement("p"); status.setAttribute("role", "status"); status.textContent = this.status; this.statusNode = status;

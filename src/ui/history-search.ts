@@ -36,7 +36,7 @@ export function openHistorySearch(history: HistorySession, owner: ()=>string, in
         context.append(line);
       }
       context.scrollIntoView?.({block:'nearest'});
-    }).catch(()=>{if(dialog.isConnected && id===contextRequest)status.textContent=t('history.error');});
+    }).catch(error=>{console.warn('[BCLite] history context failed',error);if(dialog.isConnected && id===contextRequest)status.textContent=t('history.error');});
   };
   const search=async (append=false)=>{
     const account=owner(), id=++request;
@@ -56,7 +56,7 @@ export function openHistorySearch(history: HistorySession, owner: ()=>string, in
         item.addEventListener('click',()=>show(row)); results.append(item);
       }
       before=page.rows.at(-1); more.hidden=!page.more; status.textContent=page.rows.length?t('searchHistory.resultHelp'):t('history.empty');
-    } catch {if(id===request)status.textContent=t('history.error');}
+    } catch (error) {console.warn('[BCLite] history search failed',error);if(id===request)status.textContent=t('history.error');}
     finally {if(id===request){submit.disabled=false;more.disabled=false;}}
   };
   form.addEventListener('submit',event=>{event.preventDefault();void search();});

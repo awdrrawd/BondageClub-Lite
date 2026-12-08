@@ -247,7 +247,7 @@ export class LiteApp {
   private refreshCatalog(): void {
     this.catalogLoading = true;
     const request = ++this.catalogRequest;
-    void loadTextCatalog(getLocale()).then(catalog => { if (request === this.catalogRequest) this.client.setTextCatalog(catalog); }).catch(() => { if (request === this.catalogRequest) this.localNotice(t("m002")); });
+    void loadTextCatalog(getLocale()).then(catalog => { if (request === this.catalogRequest) this.client.setTextCatalog(catalog); }).catch(error => { console.warn('[BCLite] text catalog load failed', error); if (request === this.catalogRequest) this.localNotice(t("m002")); });
   }
 
   private languageControl(): HTMLElement {
@@ -643,7 +643,7 @@ export class LiteApp {
     const request=++this.privateRequest;
     this.privatePaging=this.history.hasOlderPrivate(memberNumber);
     this.render(); document.getElementById("BeepText")?.focus();
-    void this.history.loadPrivate(memberNumber).catch(()=>this.localNotice(t('history.error'))).finally(()=> {
+    void this.history.loadPrivate(memberNumber).catch(error=>{console.warn('[BCLite] private history load failed',error);this.localNotice(t('history.error'));}).finally(()=> {
       if (request===this.privateRequest && this.snapshot && historyOwner(this.snapshot)===owner && this.contact===memberNumber) { this.privatePaging=false; this.updateBeepLog(); }
     });
   }
@@ -741,7 +741,7 @@ export class LiteApp {
       if (!this.privateEndId) this.privateEndId=current.at(-1)?.id || null;
       void this.history.loadPrivate(peer,loadOlder,loadNewer).then(()=> {
         if (request===this.privateRequest && this.snapshot && owner===historyOwner(this.snapshot) && peer===this.contact) { this.privatePaging=false; this.movePrivatePage(direction); }
-      }).catch(()=>this.localNotice(t('history.error'))).finally(()=>{ if (request===this.privateRequest && this.snapshot && owner===historyOwner(this.snapshot) && peer===this.contact) { this.privatePaging=false; this.updatePrivatePaging(document.querySelector('.private-history-controls')); } });
+      }).catch(error=>{console.warn('[BCLite] private history paging failed',error);this.localNotice(t('history.error'));}).finally(()=>{ if (request===this.privateRequest && this.snapshot && owner===historyOwner(this.snapshot) && peer===this.contact) { this.privatePaging=false; this.updatePrivatePaging(document.querySelector('.private-history-controls')); } });
       this.updatePrivatePaging(document.querySelector('.private-history-controls'));
       return;
     }
@@ -836,13 +836,13 @@ export class LiteApp {
       input.addEventListener('change',()=>{const value=Number(input.value);if(!Number.isFinite(value)||value<8||value>30){input.value=String(this.chatFonts[key]);return;}this.chatFonts[key]=value;try{localStorage.setItem('bc-lite-chat-fonts-v1',JSON.stringify(this.chatFonts));}catch{}document.documentElement.style.setProperty(`--${key}-font-size`,`${value}pt`);});
       panel.append(this.field(`${t(`chatFont.${key}`)} (pt)`,input));
     }
-    panel.append(this.checkbox(t('sounds.mention'),this.sounds.enabled.mention,value=>{void this.sounds.enable('mention',value).catch(()=>this.localNotice(t('sounds.failed')));}));return panel;
+    panel.append(this.checkbox(t('sounds.mention'),this.sounds.enabled.mention,value=>{void this.sounds.enable('mention',value).catch(error=>{console.warn('[BCLite] sound setting failed',error);this.localNotice(t('sounds.failed'));});}));return panel;
   }
 
   private buildSoundSettings(): HTMLElement {
     const panel=this.el('section','settings-card sound-settings');panel.append(this.el('h2','',t('sounds.title')),this.el('p','muted',t('sounds.help')));
     for(const kind of ['beep','whisper'] as const){
-      const toggle=this.checkbox(t(`sounds.${kind}`),this.sounds.enabled[kind],value=>{void this.sounds.enable(kind,value).catch(()=>this.localNotice(t('sounds.failed')));});
+      const toggle=this.checkbox(t(`sounds.${kind}`),this.sounds.enabled[kind],value=>{void this.sounds.enable(kind,value).catch(error=>{console.warn('[BCLite] sound setting failed',error);this.localNotice(t('sounds.failed'));});});
       toggle.querySelector('input')!.id=`sound-${kind}`;panel.append(toggle);
     }
     return panel;
@@ -1284,7 +1284,7 @@ export class LiteApp {
     messageActions.append(history);
     const search=this.button(t('searchHistory.title'),'ghost','button');search.addEventListener('click',()=>openHistorySearch(this.history,()=>historyOwner(this.snapshot!)));messageActions.append(search);
     const clear = this.button(t("chat.clear"), "ghost clear-messages", "button");
-    clear.addEventListener("click", () => this.confirmAction(t("chat.clearConfirm"),()=>{ this.replyTarget = null; this.historyEndId = null; void this.history.clearRoom().catch(() => this.localNotice(t("history.error"))); this.client.clearMessages(); document.getElementById("chat-room-reply-indicator")?.replaceChildren(); this.updateChatLog(true); }));
+    clear.addEventListener("click", () => this.confirmAction(t("chat.clearConfirm"),()=>{ this.replyTarget = null; this.historyEndId = null; void this.history.clearRoom().catch(error => { console.warn('[BCLite] room history clear failed', error); this.localNotice(t("history.error")); }); this.client.clearMessages(); document.getElementById("chat-room-reply-indicator")?.replaceChildren(); this.updateChatLog(true); }));
     messageActions.append(clear);
     const mobileLeave = this.button(t("m164"), "ghost", "button");
     mobileLeave.classList.add('leave-room');

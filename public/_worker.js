@@ -34,9 +34,9 @@ export default {
     let bcOrigin;
     try {
       const parsed = new URL(env.BC_ORIGIN || DEFAULT_BC_ORIGIN);
-      if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.pathname !== "/" || parsed.search || parsed.hash) throw new Error();
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.pathname !== "/" || parsed.search || parsed.hash) throw new Error('BC_ORIGIN must be a bare https origin');
       bcOrigin = parsed.origin;
-    } catch { return json({ error: "INVALID_BC_ORIGIN_CONFIG" }, 500); }
+    } catch (error) { console.error('[relay] invalid BC_ORIGIN configuration', error?.message); return json({ error: "INVALID_BC_ORIGIN_CONFIG" }, 500); }
 
     const upstreamUrl = new URL(UPSTREAM);
     upstreamUrl.searchParams.set("EIO", "4");
@@ -46,12 +46,13 @@ export default {
     try {
       const response = await fetch(upstreamUrl, { method: "GET", headers, redirect: "manual" });
       if (response.status !== 101 || !response.webSocket) {
+        console.warn('[relay] upstream upgrade failed', response.status);
         await response.body?.cancel();
         return json({ error: "UPSTREAM_UPGRADE_FAILED", upstreamStatus: response.status }, 502);
       }
       // Returning the untouched 101 lets the runtime proxy frames and closure.
       // No accept(), per-message callbacks, buffering, or credential logging.
       return response;
-    } catch { return json({ error: "UPSTREAM_UNREACHABLE" }, 502); }
+    } catch (error) { console.error('[relay] upstream unreachable', error?.name, error?.message); return json({ error: "UPSTREAM_UNREACHABLE" }, 502); }
   },
 };
