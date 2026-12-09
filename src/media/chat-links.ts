@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import { showNotice } from "../platform/dialogs";
+import { readStoredJson } from "../shared/errors";
 import { resolveMedia, type MediaTarget } from "./providers";
 
 export class MediaConsent {
@@ -10,13 +11,15 @@ export class MediaConsent {
   private document: Document;
   constructor(document: Document) {
     this.document = document;
-    try { this.acv = document.defaultView!.localStorage.getItem('bc-lite-acv-v1') !== 'false'; } catch { /* Optional display preference. */ }
-    try {
-      const values = JSON.parse(document.defaultView!.localStorage.getItem(this.key) || "[]");
+    let storage: Storage | undefined;
+    try { storage = document.defaultView!.localStorage; } catch { /* Storage can be blocked entirely; both preferences are optional. */ }
+    if (storage) {
+      try { this.acv = storage.getItem('bc-lite-acv-v1') !== 'false'; } catch { /* Optional display preference. */ }
+      const values = readStoredJson(storage, this.key);
       if (Array.isArray(values)) for (const value of values.slice(0, 200)) {
         try { const url = new URL(value); if (url.protocol === "https:" && value === url.origin) this.remembered.add(value); } catch { /* Ignore invalid stored origins. */ }
       }
-    } catch { /* Optional local preferences. */ }
+    }
   }
   resetSession(): void { this.session.clear(); }
   dispose(root: HTMLElement): void { this.release(root); }

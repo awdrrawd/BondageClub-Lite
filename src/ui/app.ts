@@ -13,6 +13,7 @@ import { el, select, field, button, checkbox, input } from "./dom";
 import { PrivateMessages } from "./private-messages";
 import { contactCard } from "./contact-card";
 import { HistorySession } from "../storage/history-session";
+import { UserError, userMessage, readStoredJson, storageFailure } from "../shared/errors";
 import { showConfirm, showNotice } from "../platform/dialogs";
 import { appendChatLinks, MediaConsent } from "../media/chat-links";
 import { afcLovers } from "../profile/afc";
@@ -110,7 +111,11 @@ export class LiteApp {
     this.historyStore = persist ? new HistoryStore(window.indexedDB) : null;
     this.history = new HistorySession(this.historyStore, () => {
       if (this.snapshot?.player) this.updateFriendContent();
-    }, () => { if (!this.historyError) { this.historyError = true; this.localNotice(t("history.error")); } }, (owner, messages) => {
+    }, (error) => {
+      const failure = storageFailure(error);
+      if (failure === "bug") console.error("[BCLite] history failed with a non-storage error", error);
+      if (!this.historyError) { this.historyError = true; this.localNotice(failure === "bug" ? t("m072") : t("history.error")); }
+    }, (owner, messages) => {
       this.restoringHistory=true;
       try { this.client.restoreMessages(owner,messages); } finally { this.restoringHistory=false; }
     });
@@ -149,19 +154,21 @@ export class LiteApp {
       // The final input event follows compositionend. Read its draft before replacing controls.
       this.lifetime.timeout(() => { if (this.renderPending) { this.renderPending = false; this.render(); } }, 0);
     });
-    try {
-      const saved = JSON.parse(localStorage.getItem("bc-lite-display-v1") || "{}");
+    const savedDisplay = readStoredJson(localStorage, "bc-lite-display-v1") as Record<string, any> | null | undefined;
+    if (savedDisplay && typeof savedDisplay === "object") {
+      const saved = savedDisplay;
       this.settings = { background: saved.background === true, largeText: saved.largeText === true, timestamps: saved.timestamps !== false, locale: isLocale(saved.locale) ? saved.locale : "zh", theme: ["default", "midnight", "forest"].includes(saved.theme) ? saved.theme : "default" };
-    } catch { /* Storage can be unavailable in private browsing. */ }
+    }
     try {
       const savedAccount = localStorage.getItem("bc-lite-account-v1");
       if (savedAccount && savedAccount.length <= 100) { this.accountName = savedAccount; this.rememberAccount = true; }
     } catch { /* Remembering an account is optional. */ }
     setLocale(this.settings.locale);
-    try {
-      const saved = JSON.parse(localStorage.getItem("bc-lite-performance-v1") || "{}");
+    const savedPerformance = readStoredJson(localStorage, "bc-lite-performance-v1") as Record<string, any> | null | undefined;
+    if (savedPerformance && typeof savedPerformance === "object") {
+      const saved = savedPerformance;
       this.performance = { history: [600, 1500, 3000].includes(saved.history) ? saved.history : 3000, visible: [50, 100, 200].includes(saved.visible) ? saved.visible : 100 };
-    } catch { /* Use bounded defaults for unavailable or malformed storage. */ }
+    }
     this.visibleMessages = this.performance.visible;
     this.client.setMessageLimit(this.performance.history);
     this.applyChatFonts();
@@ -551,10 +558,10 @@ export class LiteApp {
     form.addEventListener("submit", event => {
       event.preventDefault();
       this.run(() => {
-        if(!this.connected())throw new Error(t('connection.retained'));
+        if(!this.connected())throw new UserError(t('connection.retained'));
         if (this.privateMode === "whisper") {
           if (!this.beepDraft.trim()) return;
-          if (!this.snapshot!.characters.some(character => character.MemberNumber === this.contact)) throw new Error(t("m032"));
+          if (!this.snapshot!.characters.some(character => character.MemberNumber === this.contact)) throw new UserError(t("m032"));
           this.client.sendChat(`/w ${this.contact} ${this.beepDraft}`, this.replyTarget?.nativeId);
         } else this.client.sendBeep(this.contact, this.beepDraft);
         this.beepDraft = ""; this.replyTarget = null; form.querySelector(".reply-preview")?.remove(); this.contactDrafts.delete(this.contact); text.value = "";
@@ -826,14 +833,15 @@ export class LiteApp {
   private chatFonts = { chat: 12, private: 12 };
   private mentionSeen = new Set<string>();
   private applyChatFonts(): void {
-    try { const saved=JSON.parse(localStorage.getItem('bc-lite-chat-fonts-v1') || '{}'); for(const key of ['chat','private'] as const) if(Number.isFinite(saved[key]) && saved[key]>=8 && saved[key]<=30) this.chatFonts[key]=saved[key]; } catch { /* optional preference */ }
+    const saved=readStoredJson(localStorage,'bc-lite-chat-fonts-v1') as Record<string, any> | null | undefined;
+    if (saved && typeof saved==='object') for(const key of ['chat','private'] as const) if(Number.isFinite(saved[key]) && saved[key]>=8 && saved[key]<=30) this.chatFonts[key]=saved[key];
     for(const key of ['chat','private'] as const) document.documentElement.style.setProperty(`--${key}-font-size`,`${this.chatFonts[key]}pt`);
   }
   private buildChatSettings(): HTMLElement {
     const panel=this.el('section','settings-card');panel.append(this.el('h2','',t('settings.chat')));
     for(const key of ['chat','private'] as const){
       const input=this.input(`ChatFont-${key}`,t(`chatFont.${key}`),'number',String(this.chatFonts[key]));input.min='8';input.max='30';input.step='0.5';
-      input.addEventListener('change',()=>{const value=Number(input.value);if(!Number.isFinite(value)||value<8||value>30){input.value=String(this.chatFonts[key]);return;}this.chatFonts[key]=value;try{localStorage.setItem('bc-lite-chat-fonts-v1',JSON.stringify(this.chatFonts));}catch{}document.documentElement.style.setProperty(`--${key}-font-size`,`${value}pt`);});
+      input.addEventListener('change',()=>{const value=Number(input.value);if(!Number.isFinite(value)||value<8||value>30){input.value=String(this.chatFonts[key]);return;}this.chatFonts[key]=value;try{localStorage.setItem('bc-lite-chat-fonts-v1',JSON.stringify(this.chatFonts));}catch(error){console.warn('[BCLite] chat font save failed',error);this.localNotice(t('m060'));}document.documentElement.style.setProperty(`--${key}-font-size`,`${value}pt`);});
       panel.append(this.field(`${t(`chatFont.${key}`)} (pt)`,input));
     }
     panel.append(this.checkbox(t('sounds.mention'),this.sounds.enabled.mention,value=>{void this.sounds.enable('mention',value).catch(error=>{console.warn('[BCLite] sound setting failed',error);this.localNotice(t('sounds.failed'));});}));return panel;
@@ -847,7 +855,7 @@ export class LiteApp {
     }
     return panel;
   }
-  private run(action: () => void): void { try { action(); } catch (error) { this.localNotice(error instanceof Error ? error.message : t("m072")); } }
+  private run(action: () => void): void { try { action(); } catch (error) { this.localNotice(userMessage(error, t("m072"), "action")); } }
 
   private buildPerformanceSettings(): HTMLElement {
     const panel = this.el("section", "settings-card performance-settings");
@@ -916,7 +924,7 @@ export class LiteApp {
     }
     this.notice = ""; this.roomPage = 0;
     try { this.client.search({ Query: this.query, Language: this.language, Space: this.space, Game: "", FullRooms: this.showFull, ShowLocked: this.showLocked, SearchDescs: this.searchDescriptions }); }
-    catch (error) { this.localNotice(error instanceof Error ? error.message : t("m099")); }
+    catch (error) { this.localNotice(userMessage(error, t("m099"), "room search")); }
   }
 
   private joinRoom(name: string): void {
@@ -971,7 +979,7 @@ export class LiteApp {
       const secret = this.password;
       this.password = "";
       password.value = "";
-      try { await this.client.login(this.accountName, secret); } catch (error) { this.notice = error instanceof Error ? error.message : t("m084"); this.render(); }
+      try { await this.client.login(this.accountName, secret); } catch (error) { this.notice = userMessage(error, t("m084"), "login"); this.render(); }
     });
     wrap.append(intro, card);
     return wrap;
@@ -1080,7 +1088,7 @@ export class LiteApp {
       event.preventDefault();
       this.notice = "";
       try { this.client.createRoom(this.newRoomName, this.space, this.language, this.unlisted, this.newRoomDescription, this.newRoomLimit, this.roomOptions()); }
-      catch (error) { this.localNotice(error instanceof Error ? error.message : t("m121")); }
+      catch (error) { this.localNotice(userMessage(error, t("m121"), "room create")); }
     });
     section.append(heading);
     if (this.roomMode === "search") section.append(form, resultHeader, rooms);
@@ -1179,11 +1187,11 @@ export class LiteApp {
 
   private roomOptions(): RoomCreateOptions {
     const fields = this.createFields;
-    const ids = (text: string) => text.trim() ? text.trim().split(/[\s,，]+/).map(value => { if (!/^\d+$/.test(value)) throw new Error(t("m155")); return Number(value); }) : [];
+    const ids = (text: string) => text.trim() ? text.trim().split(/[\s,，]+/).map(value => { if (!/^\d+$/.test(value)) throw new UserError(t("m155")); return Number(value); }) : [];
     let map: RoomCreateOptions["MapData"] = { Type: fields.MapType as "Never" | "Hybrid" | "Always", Fog: fields.Fog };
     if (fields.MapJSON.trim() && fields.MapType !== "Never") {
       const parsed = JSON.parse(fields.MapJSON);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error(t("m156"));
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new UserError(t("m156"));
       map = { ...map, Tiles: parsed.Tiles, Objects: parsed.Objects, Effects: parsed.Effects };
     }
     return { Background: fields.Background.trim(), Admin: ids(fields.Admin), Whitelist: ids(fields.Whitelist), Ban: ids(fields.Ban), Game: fields.Game,
@@ -1311,7 +1319,7 @@ export class LiteApp {
       if (!this.chatDraft.trim()) return;
       if(this.snapshot!.phase!=='in-room' || !this.snapshot!.room){this.localNotice(t('connection.retained'));return;}
       try { this.client.sendChat(this.chatDraft, this.replyTarget?.nativeId); this.replyTarget = null; reply.replaceChildren(); this.chatDraft = ""; input.value = ""; length.textContent = "0/1000"; }
-      catch (error) { this.localNotice(error instanceof Error ? error.message : t("m167")); }
+      catch (error) { this.localNotice(userMessage(error, t("m167"), "chat send")); }
     });
     if (this.replyTarget) reply.append(this.replyIndicator());
     const delivery = this.el("div", "delivery-status"); delivery.id = "delivery-status"; delivery.setAttribute("role", "status");
@@ -1441,14 +1449,14 @@ export class LiteApp {
     let token: string | undefined;
     const refresh = () => {
       try { const info = this.client.cuddleInfo(member); details.textContent = info.text; token = info.token; accept.disabled = false; }
-      catch (error) { token = undefined; accept.disabled = true; status.textContent = error instanceof Error ? error.message : String(error); }
+      catch (error) { token = undefined; accept.disabled = true; status.textContent = userMessage(error, t("m072"), "cuddle info"); }
     };
     const dismiss = () => { dialog.close(); dialog.remove(); cancel(); };
     accept.addEventListener("click", () => {
       if (!token) return;
       try { confirm(token); dialog.close(); dialog.remove(); }
       catch (error) {
-        status.textContent = error instanceof Error ? error.message : String(error);
+        status.textContent = userMessage(error, t("m072"), "cuddle confirm");
         // A stale approval never applies automatically: show fresh slots and require another click.
         refresh();
       }
@@ -1483,9 +1491,9 @@ export class LiteApp {
         if (!dialog.isConnected) return;
         execute.disabled=true;
         try {
-          if (!this.snapshot || historyOwner(this.snapshot)!==owner || this.snapshot.room?.Name!==room) throw new Error(t('m208'));
+          if (!this.snapshot || historyOwner(this.snapshot)!==owner || this.snapshot.room?.Name!==room) throw new UserError(t('m208'));
           this.client.activateSafeword(mode); dialog.close(); dialog.remove();
-        } catch (failure) { error.textContent=failure instanceof Error ? failure.message : String(failure); error.hidden=false; execute.disabled=false; }
+        } catch (failure) { error.textContent=userMessage(failure,t("m072"),"safeword"); error.hidden=false; execute.disabled=false; }
       });
       const back=this.button(t('safety.back'),'ghost','button'); back.dataset.safewordBack=''; back.addEventListener('click',choose);
       content.replaceChildren(message,error,execute,back); back.focus();

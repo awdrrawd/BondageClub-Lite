@@ -1,4 +1,9 @@
 import { t } from "../i18n";
+import { domErrorName } from "../shared/errors";
+
+// Browser refusals that the person can act on. Any other error is a bug and is reported as a generic failure.
+const WAKE_LOCK_REFUSALS = ["NotAllowedError", "NotSupportedError", "SecurityError"];
+const AUDIO_REFUSALS = ["NotAllowedError", "NotSupportedError", "AbortError", "SecurityError"];
 
 /** Optional browser aids. Neither is a background-execution guarantee. */
 export class StabilityControls {
@@ -24,7 +29,10 @@ export class StabilityControls {
       this.lock = lock;
       this.show(t("stability.awakeOn"));
       lock.addEventListener("release", () => { if (this.lock === lock) { this.lock = null; this.show(t("stability.awakeReleased")); } });
-    } catch (error) { console.warn('[BCLite] wake lock failed', error); this.show(t("stability.unsupported")); }
+    } catch (error) {
+      if (WAKE_LOCK_REFUSALS.includes(domErrorName(error))) { console.warn('[BCLite] wake lock refused', error); this.show(t("stability.unsupported")); }
+      else { console.error('[BCLite] wake lock failed unexpectedly', error); this.show(t("m072")); }
+    }
     finally { this.acquiring = false; }
   }
   stop(): void {
@@ -75,7 +83,10 @@ export class StabilityControls {
     };
     const play = button("stability.play", () => {
       if (!this.audio?.src) { this.show(t("stability.selectedNeeded")); return; }
-      void this.audio.play().catch(error => { console.warn('[BCLite] audio playback failed', error); this.show(t("stability.audioError")); });
+      void this.audio.play().catch(error => {
+        if (AUDIO_REFUSALS.includes(domErrorName(error))) { console.warn('[BCLite] audio playback refused', error); this.show(t("stability.audioError")); }
+        else { console.error('[BCLite] audio playback failed unexpectedly', error); this.show(t("m072")); }
+      });
     });
     const pause = button("stability.pause", () => this.audio?.pause());
     const status = document.createElement("p"); status.setAttribute("role", "status"); status.textContent = this.status; this.statusNode = status;

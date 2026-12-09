@@ -1,6 +1,7 @@
 import { t } from "../i18n";
 import definitions from "../action/native-data.json";
 import { canonicalPartGroup } from "../action/labels";
+import { userMessage } from "../shared/errors";
 
 import type { ActivityOption } from "../shared/types";
 export function openActivityDialog(name: string, getOptions: (compatibility: boolean) => ActivityOption[], send: (group: string, name: string, compatibility: boolean, assetKey?: string) => void | boolean): HTMLDialogElement {
@@ -47,7 +48,7 @@ export function openActivityDialog(name: string, getOptions: (compatibility: boo
       if(option.source && option.source !== "BC"){const ribbon=document.createElement('span');ribbon.className='activity-source';ribbon.textContent=option.source;row.append(ribbon);action.setAttribute('aria-label',`${option.label} (${option.source})`);} action.disabled = Boolean(option.reason);
       action.addEventListener("click", () => {
         try { if (send(option.group, option.name, false, option.assetKey) !== false) status.textContent = t("interaction.sent"); }
-        catch (error) { status.textContent = error instanceof Error ? error.message : String(error); }
+        catch (error) { status.textContent = userMessage(error, t("m072"), "activity send"); }
       }); row.append(action);
       const explanation = option.reason || option.warning;
       if (explanation) action.title = t(explanation as Parameters<typeof t>[0]);

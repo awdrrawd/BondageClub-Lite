@@ -1,5 +1,6 @@
 import { HistoryStore, historyBatch, historyOwner, historyPolicy, retained, localDay, matchesHistory, type HistoryQuery, type HistoryBatch, type HistoryMessage, type HistoryPolicy, type RecentContact } from './history';
 import type { ClientSnapshot } from '../shared/types';
+import { readStoredJson } from '../shared/errors';
 
 /** Keeps disk I/O out of the socket and renderer, and rejects stale account loads. */
 export class HistorySession {
@@ -38,19 +39,19 @@ export class HistorySession {
   private queue: Promise<void> = Promise.resolve();
   private store: HistoryStore | null;
   private changed: () => void;
-  private failed: () => void;
+  private failed: (error: unknown) => void;
   private loaded: (owner: string, messages: HistoryMessage['message'][]) => void;
   private roomGeneration = 0;
   private archiveGeneration = 0;
-  constructor(store: HistoryStore | null, changed: () => void, failed: () => void, loaded: (owner: string, messages: HistoryMessage['message'][]) => void = () => {}) {
+  constructor(store: HistoryStore | null, changed: () => void, failed: (error: unknown) => void, loaded: (owner: string, messages: HistoryMessage['message'][]) => void = () => {}) {
     this.loaded = loaded;
     this.store = store; this.changed = changed; this.failed = failed;
-    try { this.policy = historyPolicy(JSON.parse(localStorage.getItem('bc-lite-history-policy-v1') || '{}')); } catch { /* defaults */ }
+    this.policy = historyPolicy((readStoredJson(localStorage, 'bc-lite-history-policy-v1') ?? {}) as Partial<HistoryPolicy>);
     if (store) this.enqueue(() => store.prune('', this.policy));
   }
   private enqueue(task: () => Promise<void>): Promise<void> {
     const next = this.queue.then(task);
-    this.queue = next.catch(error => { console.warn('[BCLite] history write failed', error); this.failed(); });
+    this.queue = next.catch(error => { console.warn('[BCLite] history write failed', error); this.failed(error); });
     return this.queue;
   }
   observe(state: Readonly<ClientSnapshot>): void {
@@ -174,7 +175,7 @@ export class HistorySession {
     this.archiveGeneration++;
     const owner = this.owner;
     await this.flush(); this.policy = historyPolicy(policy);
-    try { localStorage.setItem('bc-lite-history-policy-v1', JSON.stringify(this.policy)); } catch (error) { console.warn('[BCLite] history policy save failed', error); this.failed(); }
+    try { localStorage.setItem('bc-lite-history-policy-v1', JSON.stringify(this.policy)); } catch (error) { console.warn('[BCLite] history policy save failed', error); this.failed(error); }
     this.merge({messages:[],contacts:[]});
     if (this.store) await this.store.prune(owner, this.policy);
     this.changed();
@@ -295,7 +296,7 @@ export class HistorySession {
         else await this.store.prune(owner,this.policy,Date.now(),true);
       }
     });
-    this.queue=task.catch(error=>{console.warn('[BCLite] history clear failed',error);this.failed();});
+    this.queue=task.catch(error=>{console.warn('[BCLite] history clear failed',error);this.failed(error);});
     return task;
   }
 }

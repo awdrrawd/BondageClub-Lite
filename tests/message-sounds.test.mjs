@@ -1,3 +1,4 @@
+import { errorNames, errorValues } from './errors-helper.mjs';
 import { loadTypeScript } from './load-typescript.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ test('sounds are opt-in, independently persisted, gesture-unlocked and burst-lim
     createOscillator(){const tone={frequency:{value:0},connect(){},disconnect(){},start(){tones.push(this.frequency.value)},stop(){}};return tone;}
     createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}};}
   }
-  const Sounds=new Function('window','localStorage',source+';return MessageSounds;')({AudioContext},localStorage),s=new Sounds();
+  const Sounds=new Function('window','localStorage',...errorNames,source+';return MessageSounds;')({AudioContext},localStorage,...errorValues),s=new Sounds();
   await s.play('beep');assert.deepEqual(tones,[]);
   await s.enable('beep',true);assert.deepEqual(tones,[660]);
   await s.play('whisper',true);assert.deepEqual(tones,[660]);

@@ -1,4 +1,5 @@
 import { bcxSummon } from './bcx-summon';
+import { UserError, readStoredJson } from "../shared/errors";
 import { canFollowLeash } from "../action/leash";
 import { LeashSession } from "./leash-session";
 import { interactionPermission } from "../action/interaction-permission";
@@ -69,7 +70,7 @@ export class BcLiteClient {
     canSend: () => this.canSend(),
     status: code => {
       if (code === "timeout") { if (this.travel?.kind === "leash") this.leash.clear(); this.cancelTravel(); }
-      if (code === "blocked") throw new Error(t("m184"));
+      if (code === "blocked") throw new UserError(t("m184"));
       this.patch(code === "queued" ? { rooms: [] } : code === "loading" ? { rooms: [], status: t("m186") } : { status: t("m187") });
     },
     send: request => { this.socket!.emit("ChatRoomSearch", request); },
@@ -95,7 +96,7 @@ export class BcLiteClient {
   private cuddlePeers = new Map<number, number>();
   cuddleInfo(memberNumber: number): { token: string; text: string } {
     const self = this.cuddleSelf(), peer = this.state.characters.find(c => c.MemberNumber === memberNumber);
-    if (!peer || !this.canSend() || !this.state.room || cuddleReason(self, peer)) throw new Error(t("native.data"));
+    if (!peer || !this.canSend() || !this.state.room || cuddleReason(self, peer)) throw new UserError(t("native.data"));
     const slots = [self, peer].map(character => {
       const item = (character.Appearance as BundledItem[]).find(item => item.Group === "ItemMisc");
       const partner = character.MemberNumber === self.MemberNumber ? this.cuddlePair?.peer : this.cuddlePeers.get(character.MemberNumber);
@@ -105,7 +106,7 @@ export class BcLiteClient {
     return { token: JSON.stringify([this.state.room.Name, slots.map(({ id, item, partner }) => ({ id, item, partner }))]), text: `${slots.map(slot => slot.text).join("\n")}\n\n${t("cuddle.confirm")}` };
   }
   private confirmCuddle(memberNumber: number, token?: string): void {
-    if (!token || token !== this.cuddleInfo(memberNumber).token) throw new Error(t("cuddle.changed"));
+    if (!token || token !== this.cuddleInfo(memberNumber).token) throw new UserError(t("cuddle.changed"));
   }
   private cuddleSelf(): CharacterSummary {
     const character = this.state.characters.find(c => c.MemberNumber === this.state.player?.MemberNumber);
@@ -119,7 +120,7 @@ export class BcLiteClient {
   /** Confirmed own-slot change: preserve opaque bundles and update the room's authoritative snapshot. */
   private publishCuddleItem(item?: BundledItem): void {
     const player = this.state.player;
-    if (!player?.ID || !this.canSend() || !this.state.room || !validAppearance(this.safetyCurrent)) throw new Error(t("native.data"));
+    if (!player?.ID || !this.canSend() || !this.state.room || !validAppearance(this.safetyCurrent)) throw new UserError(t("native.data"));
     const appearance = copyAppearance(this.safetyCurrent).filter(entry => entry.Group !== "ItemMisc");
     if (item) appearance.push(item);
     const pose = this.cuddleSelf().ActivePose;
@@ -136,7 +137,7 @@ export class BcLiteClient {
   }
   private wearCuddle(peer: CharacterSummary, name: string, receiving = false): void {
     const reason = cuddleReason(this.cuddleSelf(), peer);
-    if (reason || !this.canSend() || !this.state.room) throw new Error(t((reason || "native.data") as Parameters<typeof t>[0]));
+    if (reason || !this.canSend() || !this.state.room) throw new UserError(t((reason || "native.data") as Parameters<typeof t>[0]));
     this.publishCuddleItem(createCuddleItem());
     this.cuddlePair = { peer: peer.MemberNumber, room: this.state.room.Name, state: cuddleState(name, peer.MemberNumber, receiving) };
     this.syncCuddle();
@@ -174,7 +175,7 @@ export class BcLiteClient {
   private returnRoom: string | null = null;
   private summonRule = { enabled: false, members: [] as number[], text: "Come to my room immediately" };
   configureSummons(enabled: boolean, members: number[], text: string): void {
-    if (members.length > 100 || members.some(id => !Number.isSafeInteger(id) || id <= 0) || !text.trim() || text.length > 200) throw new Error(t("summon.invalid"));
+    if (members.length > 100 || members.some(id => !Number.isSafeInteger(id) || id <= 0) || !text.trim() || text.length > 200) throw new UserError(t("summon.invalid"));
     this.cancelTravel();
     if (this.summonTimer !== null) window.clearTimeout(this.summonTimer); this.summonTimer = null;
     this.summonRule = { enabled, members: [...new Set(members)], text: text.trim() };
@@ -189,7 +190,7 @@ export class BcLiteClient {
   acceptSummon(): void {
     if (this.summonTimer !== null) window.clearTimeout(this.summonTimer); this.summonTimer = null;
     const summon = this.state.summon;
-    if (!summon || !this.summonRule.enabled || !this.summonAllowed(summon.sender) || summon.expires < Date.now() || !this.canSend() || !["ready", "in-room"].includes(this.state.phase)) throw new Error(t("summon.expired"));
+    if (!summon || !this.summonRule.enabled || !this.summonAllowed(summon.sender) || summon.expires < Date.now() || !this.canSend() || !["ready", "in-room"].includes(this.state.phase)) throw new UserError(t("summon.expired"));
     this.patch({ summon: null });
     this.moveTo(summon.room, summon.space, () => this.summonAllowed(summon.sender) && summon.expires >= Date.now(), "summon");
   }
@@ -244,13 +245,11 @@ export class BcLiteClient {
     return `bc-lite-last-room-v1:${encodeURIComponent(player.Environment || "unknown")}:${player.MemberNumber}`;
   }
   private readLastRoom(): string | null | undefined {
-    try {
-      const key = this.lastRoomKey(); if (!key) return undefined;
-      const raw = localStorage.getItem(key); if (raw === null) return undefined;
-      const saved = JSON.parse(raw);
-      if (saved === null) return null; // Explicit leave or rejected join: do not reuse stale server data.
-      return this.validRoomName(saved) || undefined;
-    } catch { return undefined; }
+    const key = this.lastRoomKey(); if (!key) return undefined;
+    const saved = readStoredJson(localStorage, key);
+    if (saved === undefined) return undefined;
+    if (saved === null) return null; // Explicit leave or rejected join: do not reuse stale server data.
+    return this.validRoomName(saved) || undefined;
   }
   private rememberLastRoom(name: string | null): void {
     try { const key = this.lastRoomKey(); if (key) localStorage.setItem(key, JSON.stringify(name === null ? null : this.validRoomName(name))); }
@@ -278,7 +277,7 @@ export class BcLiteClient {
 
   async login(accountName: string, password: string): Promise<void> {
     const trimmedName = accountName.trim();
-    if (!trimmedName || !password) throw new Error(t("m181"));
+    if (!trimmedName || !password) throw new UserError(t("m181"));
     this.disconnect();
     this.credentials = { accountName: trimmedName, password };
     this.manualDisconnect = false;
@@ -290,14 +289,19 @@ export class BcLiteClient {
       const response = await fetch("/api/relay-status", { cache: "no-store", signal: AbortSignal.timeout(10_000) });
       const data = await response.json();
       if (!response.ok || data.service !== "bc-lite-relay" || data.version !== 1) throw new Error(`Relay status check failed (HTTP ${response.status})`);
-      if (this.credentials !== attempt) return;
-      this.connectSocket();
     } catch (error) {
-      // connectSocket() also runs inside this try, so keep the real cause in the console.
-      console.warn('[BCLite] relay connection setup failed', error);
+      // Only the relay probe is covered here: timeouts, network errors and bad responses mean "relay not ready".
+      console.warn('[BCLite] relay status check failed', error);
       if (this.credentials !== attempt) return;
       this.credentials = null;
       this.patch({ phase: "error", status: t("m183") });
+      return;
+    }
+    if (this.credentials !== attempt) return;
+    try { this.connectSocket(); } catch (error) {
+      // A failure while creating the socket is a client bug, not a relay problem: reset state and let the caller report it.
+      if (this.credentials === attempt) { this.disconnect(); this.patch({ phase: "error", status: t("m084") }); }
+      throw error;
     }
   }
 
@@ -334,8 +338,8 @@ export class BcLiteClient {
   search(request: RoomSearchRequest): void { this.cancelTravel(); this.searches.search(request); }
 
   refreshFriends(): void {
-    if (!this.canSend()) throw new Error(t("m188"));
-    if (this.friendsTimer !== null) throw new Error(t("m189"));
+    if (!this.canSend()) throw new UserError(t("m188"));
+    if (this.friendsTimer !== null) throw new UserError(t("m189"));
     this.friendsTimer = window.setTimeout(() => {
       this.clearFriendsTimer();
       this.patch({ friendsQueryState: "error", friendsStatus: t("m190") });
@@ -345,21 +349,21 @@ export class BcLiteClient {
   }
 
   setFriend(memberNumber: number, enabled: boolean): void {
-    if (!this.canSend()) throw new Error(t("m188"));
-    if (!Number.isSafeInteger(memberNumber) || memberNumber <= 0 || memberNumber === this.state.player?.MemberNumber) throw new Error(t("m192"));
+    if (!this.canSend()) throw new UserError(t("m188"));
+    if (!Number.isSafeInteger(memberNumber) || memberNumber <= 0 || memberNumber === this.state.player?.MemberNumber) throw new UserError(t("m192"));
     const current = this.state.player?.FriendList;
-    if (!Array.isArray(current)) throw new Error(t("m193"));
+    if (!Array.isArray(current)) throw new UserError(t("m193"));
     const next = enabled ? [...new Set([...current, memberNumber])] : current.filter(id => id !== memberNumber);
     this.socket!.emit("AccountUpdate", { FriendList: next });
     this.patch({ player: { ...this.state.player!, FriendList: next }, friendsStatus: t("m194") });
   }
 
   sendBeep(memberNumber: number, raw: string): void {
-    if (!this.canSend()) throw new Error(t("m195"));
-    if (!Number.isSafeInteger(memberNumber) || memberNumber <= 0 || memberNumber === this.state.player?.MemberNumber) throw new Error(t("m192"));
+    if (!this.canSend()) throw new UserError(t("m195"));
+    if (!Number.isSafeInteger(memberNumber) || memberNumber <= 0 || memberNumber === this.state.player?.MemberNumber) throw new UserError(t("m192"));
     const message = normalizeOoc(raw.trim());
-    if (!message || message.length > 1000) throw new Error(t("m196"));
-    if (Date.now() - this.lastBeepAt < 1500) throw new Error(t("m197"));
+    if (!message || message.length > 1000) throw new UserError(t("m196"));
+    if (Date.now() - this.lastBeepAt < 1500) throw new UserError(t("m197"));
     this.lastBeepAt = Date.now();
     this.socket!.emit("AccountBeep", { MemberNumber: memberNumber, BeepType: "", Message: message, IsSecret: true });
     this.addBeep(memberNumber, contactName(this.state, memberNumber), message, false);
@@ -389,14 +393,14 @@ export class BcLiteClient {
   }
 
   createRoom(name: string, space: RoomSearchRequest["Space"], language: RoomSearchRequest["Language"], unlisted: boolean, description = "BC Lite chat room", limit = 10, options: RoomCreateOptions = {}): void {
-    if (!this.canSend() || this.state.phase !== "ready") throw new Error(t("m199"));
-    if (!name.trim() || name.trim().length > 20) throw new Error(t("m200"));
-    if (description.length > 100 || !Number.isInteger(limit) || limit < 2 || limit > 10) throw new Error(t("m201"));
-    for (const list of [options.Admin, options.Whitelist, options.Ban]) if (list && (list.length > 100 || list.some(id => !Number.isSafeInteger(id) || id <= 0))) throw new Error(t("m202"));
-    for (const url of [options.Custom?.ImageURL, options.Custom?.MusicURL]) if (url && (!/^https:\/\//i.test(url) || url.length > 2000)) throw new Error(t("m203"));
-    if (options.Game && !["ClubCard", "LARP", "MagicBattle", "GGTS"].includes(options.Game)) throw new Error(t("m204"));
+    if (!this.canSend() || this.state.phase !== "ready") throw new UserError(t("m199"));
+    if (!name.trim() || name.trim().length > 20) throw new UserError(t("m200"));
+    if (description.length > 100 || !Number.isInteger(limit) || limit < 2 || limit > 10) throw new UserError(t("m201"));
+    for (const list of [options.Admin, options.Whitelist, options.Ban]) if (list && (list.length > 100 || list.some(id => !Number.isSafeInteger(id) || id <= 0))) throw new UserError(t("m202"));
+    for (const url of [options.Custom?.ImageURL, options.Custom?.MusicURL]) if (url && (!/^https:\/\//i.test(url) || url.length > 2000)) throw new UserError(t("m203"));
+    if (options.Game && !["ClubCard", "LARP", "MagicBattle", "GGTS"].includes(options.Game)) throw new UserError(t("m204"));
     const map = options.MapData;
-    if (map && (!["Never", "Hybrid", "Always"].includes(map.Type) || [map.Tiles, map.Objects, map.Effects].some(value => value !== undefined && (typeof value !== "string" || value.length !== 1600)))) throw new Error(t("m205"));
+    if (map && (!["Never", "Hybrid", "Always"].includes(map.Type) || [map.Tiles, map.Objects, map.Effects].some(value => value !== undefined && (typeof value !== "string" || value.length !== 1600)))) throw new UserError(t("m205"));
     this.startRoomTimer();
     this.patch({ phase: "joining", status: t("m206", [name.trim()]) });
     this.socket!.emit("ChatRoomCreate", {
@@ -421,15 +425,15 @@ export class BcLiteClient {
 
   /** Explicit UI-confirmed exception to the normal no-appearance-write policy. */
   activateSafeword(mode: "revert" | "release"): void {
-    if (mode !== "revert" && mode !== "release") throw new Error(t("safety.unavailable"));
+    if (mode !== "revert" && mode !== "release") throw new UserError(t("safety.unavailable"));
     const player = this.state.player;
-    if (!player || !this.canSend() || this.state.phase !== "in-room" || !this.state.room) throw new Error(t("m208"));
-    if (player.GameplaySettings?.EnableSafeword !== true || this.state.room.Game === "GGTS") throw new Error(t("safety.disabled"));
-    if (!player.ID) throw new Error(t("m208"));
-    if (mode === "revert" && !this.safetyBaseline) throw new Error(t("safety.noBackup"));
-    if (mode === "release" && !this.safetyCurrent) throw new Error(t("safety.noCurrent"));
-    if (mode === "release" && player.AssetFamily && player.AssetFamily !== "Female3DCG") throw new Error(t("safety.releaseUnsupported"));
-    if (Date.now() - this.lastSafewordAt < 2000) throw new Error(t("safety.wait"));
+    if (!player || !this.canSend() || this.state.phase !== "in-room" || !this.state.room) throw new UserError(t("m208"));
+    if (player.GameplaySettings?.EnableSafeword !== true || this.state.room.Game === "GGTS") throw new UserError(t("safety.disabled"));
+    if (!player.ID) throw new UserError(t("m208"));
+    if (mode === "revert" && !this.safetyBaseline) throw new UserError(t("safety.noBackup"));
+    if (mode === "release" && !this.safetyCurrent) throw new UserError(t("safety.noCurrent"));
+    if (mode === "release" && player.AssetFamily && player.AssetFamily !== "Female3DCG") throw new UserError(t("safety.releaseUnsupported"));
+    if (Date.now() - this.lastSafewordAt < 2000) throw new UserError(t("safety.wait"));
     const owned = Boolean(player.Ownership?.MemberNumber || player.Owner?.startsWith("NPC-"));
     const appearance = mode === "revert" ? copyAppearance(this.safetyBaseline!.appearance) : releaseAppearance(this.safetyCurrent!, owned);
     const pose = mode === "revert" && this.safetyBaseline!.pose ? [...this.safetyBaseline!.pose] : null;
@@ -453,15 +457,15 @@ export class BcLiteClient {
   }
 
   requestLoverRoom(memberNumber: number): void {
-    if (!this.canSend() || !afcLovers(this.state.player).some(lover => lover.memberNumber === memberNumber) || !this.state.player?.FriendList?.includes(memberNumber)) throw new Error(t("afc.unavailable"));
-    if (Date.now() - this.lastBeepAt < 1000) throw new Error(t("m210"));
+    if (!this.canSend() || !afcLovers(this.state.player).some(lover => lover.memberNumber === memberNumber) || !this.state.player?.FriendList?.includes(memberNumber)) throw new UserError(t("afc.unavailable"));
+    if (Date.now() - this.lastBeepAt < 1000) throw new UserError(t("m210"));
     this.lastBeepAt = Date.now();
     this.socket!.emit("AccountBeep", { MemberNumber: memberNumber, BeepType: "afcBeep", Message: "ReqRoom", IsSecret: true });
   }
 
   sendInteraction(memberNumber: number, action: "wave" | "nod" | "smile" | "hug"): void {
     const target = this.findCharacter(memberNumber);
-    if (!target || !this.state.room || !this.canSend()) throw new Error(t("m208"));
+    if (!target || !this.state.room || !this.canSend()) throw new UserError(t("m208"));
     const keys = { wave: "interaction.waveText", nod: "interaction.nodText", smile: "interaction.smileText", hug: "interaction.hugText" } as const;
     if (!Object.hasOwn(keys, action)) return;
     this.sendChat(`.a ${t(keys[action], [this.state.player?.Nickname || this.state.player?.Name, target.Nickname || target.Name])}`);
@@ -517,13 +521,13 @@ export class BcLiteClient {
   sendActivity(memberNumber: number, group: string, name: string, compatibility = false, cuddleToken?: string, assetKey?: string): void {
     const candidates = this.activityOptions(memberNumber, compatibility).filter(value => value.group === group && value.name === name && (assetKey === undefined || value.assetKey === assetKey));
     const option = candidates.find(value => !value.reason) ?? candidates[0];
-    if (!option || option.reason) throw new Error(t((option?.reason || "native.target") as Parameters<typeof t>[0]));
+    if (!option || option.reason) throw new UserError(t((option?.reason || "native.target") as Parameters<typeof t>[0]));
     if (name === "cuddle:stop") { this.stopCuddle(); return; }
     if (name.startsWith("cuddle:")) {
-      if (Date.now() - this.lastChatAt < 350) throw new Error(t("m210"));
+      if (Date.now() - this.lastChatAt < 350) throw new UserError(t("m210"));
       const entry = extensionActivities.find(entry => entry.key === name.slice(7) && cuddleNames.includes(entry.name));
       const peer = this.state.characters.find(c => c.MemberNumber === memberNumber);
-      if (!entry || !peer) throw new Error(t("native.target"));
+      if (!entry || !peer) throw new UserError(t("native.target"));
       this.confirmCuddle(memberNumber, cuddleToken);
       this.wearCuddle(peer, entry.name); this.lastChatAt = Date.now();
       this.socket!.emit("ChatRoomChat", { Type: "Activity", Content: entry.key, Dictionary: [
@@ -538,7 +542,7 @@ export class BcLiteClient {
       this.sendChat(`.a ${extensionText(entry.key, group, actor, target, this.textCatalog, option.asset)}`);
       return;
     }
-    if (Date.now() - this.lastChatAt < 350) throw new Error(t("m210"));
+    if (Date.now() - this.lastChatAt < 350) throw new UserError(t("m210"));
     this.lastChatAt = Date.now();
     const target = this.state.characters.find(c => c.MemberNumber === memberNumber)!;
     const asset = option.asset;
@@ -558,15 +562,15 @@ export class BcLiteClient {
   sendChat(raw: string, replyId?: string): void {
     const text = raw.trim();
     if (!text) return;
-    if (/^\/safeword(?:\s|$)/i.test(text)) throw new Error(t("safety.command"));
-    if (!this.state.room || !this.canSend()) throw new Error(t("m208"));
-    if (text.length > 1000) throw new Error(t("m209"));
-    if (Date.now() - this.lastChatAt < 350) throw new Error(t("m210"));
+    if (/^\/safeword(?:\s|$)/i.test(text)) throw new UserError(t("safety.command"));
+    if (!this.state.room || !this.canSend()) throw new UserError(t("m208"));
+    if (text.length > 1000) throw new UserError(t("m209"));
+    if (Date.now() - this.lastChatAt < 350) throw new UserError(t("m210"));
     let message: ChatMessage;
     const whisper = text.match(/^\/w(?:hisper)?\s+(\d+)\s+([\s\S]+)$/i);
     if (whisper) {
       const target = Number(whisper[1]);
-      if (!this.state.characters.some((character) => character.MemberNumber === target)) throw new Error(t("m211"));
+      if (!this.state.characters.some((character) => character.MemberNumber === target)) throw new UserError(t("m211"));
       message = { Type: "Whisper", Target: target, Content: normalizeOoc(whisper[2].trim()) };
     } else if (/^\/me\s+/i.test(text)) {
       message = { Type: "Emote", Content: text.replace(/^\/me\s+/i, "").trim() };
@@ -578,7 +582,7 @@ export class BcLiteClient {
       message = { Type: "Chat", Content: normalizeOoc(text) };
     }
     if (!message.Content.trim()) return;
-    if (message.Content.length > 1000) throw new Error(t("m209"));
+    if (message.Content.length > 1000) throw new UserError(t("m209"));
     message.Dictionary = [...(message.Dictionary || []), { Tag: "SourceCharacter", MemberNumber: this.state.player?.MemberNumber }];
     // Match official ServerSend: native chat IDs enable replies and message-content hooks.
     if (["Chat", "Whisper", "Emote"].includes(message.Type)) message.Dictionary.push({ Tag: "MsgId", MsgId: crypto.randomUUID() });

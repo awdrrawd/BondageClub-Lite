@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { userMessage } from '../shared/errors';
 
 /** Non-blocking Lite dialogs. Player text is always textContent, never HTML. */
 function messageDialog(message: string, title: string, doc: Document): HTMLDialogElement {
@@ -31,7 +32,7 @@ export function showConfirm(message: string, accept:()=>void, options: {valid?:(
     if (settled || !dialog.isConnected) return;
     if (options.valid && !options.valid()) { cancel(); dialog.close(); return; }
     settled=true; dialog.close();
-    try { accept(); } catch (error) { showNotice(error instanceof Error ? error.message : String(error),doc); }
+    try { accept(); } catch (error) { showNotice(userMessage(error,t('m072'),'confirmed action'),doc); }
   });
   const no=dialogButton(doc,t('safety.cancel'),'cancel'); no.addEventListener('click',()=>{cancel();dialog.close();});
   dialog.addEventListener('cancel',cancel); dialog.addEventListener('close',cancel);

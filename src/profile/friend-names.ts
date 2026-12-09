@@ -1,5 +1,6 @@
 import LZString from 'lz-string';
 import type { ClientSnapshot } from '../shared/types';
+import { isDataError } from '../shared/errors';
 
 /** BC stores FriendNames as a UTF16-compressed array of [member number, name]. */
 export function decodeFriendNames(value: unknown): Record<number, string> {
@@ -11,7 +12,11 @@ export function decodeFriendNames(value: unknown): Record<number, string> {
     for (const entry of entries.slice(0, 10000)) {
       if (Array.isArray(entry) && Number.isSafeInteger(entry[0]) && entry[0] > 0 && typeof entry[1] === 'string') names[entry[0]] = entry[1].slice(0, 100);
     }
-  } catch { /* A damaged optional name cache must not prevent login. */ }
+  } catch (error) {
+    // A damaged optional name cache must not prevent login, but only data errors may be treated as damage.
+    if (isDataError(error)) console.warn('[BCLite] friend names could not be decoded', error);
+    else console.error('[BCLite] friend names decoding failed unexpectedly', error);
+  }
   return names;
 }
 

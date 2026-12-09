@@ -14,12 +14,13 @@ import { canonicalPartGroup } from './activity-helper.mjs';
 import { uiIcons } from './icons-helper.mjs';
 import { history, sessionClass, contactName } from './history-helper.mjs';
 import { dialogs } from './dialogs-helper.mjs';
+import { errors, errorNames, errorValues } from './errors-helper.mjs';
 const activitySource = loadTypeScript('src/ui/activity-dialog.ts');
 const nameColor = new Function(loadTypeScript('src/ui/name-color.ts') + ';return nameColor;')();
 const stabilitySource = loadTypeScript(new URL('../src/platform/stability.ts', import.meta.url));
 
 const bioCode = loadTypeScript(new URL('../src/profile/biography.ts', import.meta.url));
-const decodeBiography = new Function('LZString', 't', bioCode + '; return decodeBiography;')(LZString, t);
+const decodeBiography = new Function('LZString', 't', ...errorNames, bioCode + '; return decodeBiography;')(LZString, t, ...errorValues);
 
 const source = loadTypeScript(new URL('../src/ui/app.ts', import.meta.url));
 const roomListSource = loadTypeScript('src/ui/room-list.ts');
@@ -58,8 +59,8 @@ function setup(savedAccount, savedPerformance, indexedDBFactory, savedDisplay) {
     intervalHandles.add(handle);
     return handle;
   };
-  const openActivityDialog = new Function('document', 'window', 't', 'definitions', 'canonicalPartGroup', activitySource + ';return openActivityDialog;')(window.document, window, t, definitions, canonicalPartGroup);
-  const StabilityControls = new Function('document', 'window', 't', 'URL', stabilitySource + ';return StabilityControls;')(window.document, window, t, window.URL);
+  const openActivityDialog = new Function('document', 'window', 't', 'definitions', 'canonicalPartGroup', ...errorNames, activitySource + ';return openActivityDialog;')(window.document, window, t, definitions, canonicalPartGroup, ...errorValues);
+  const StabilityControls = new Function('document', 'window', 't', 'URL', ...errorNames, stabilitySource + ';return StabilityControls;')(window.document, window, t, window.URL, ...errorValues);
   window.document.body.innerHTML = '<div id="app"></div>';
   if (savedAccount) window.localStorage.setItem('bc-lite-account-v1', savedAccount);
   if (savedDisplay) window.localStorage.setItem('bc-lite-display-v1', JSON.stringify(savedDisplay));
@@ -97,13 +98,13 @@ function setup(savedAccount, savedPerformance, indexedDBFactory, savedDisplay) {
   const deps = {...history,...dom,...modal,t,window,document:window.document};
   Object.assign(deps,new Function('localDay',uiSource('src/storage/history-export.ts')+';return {exportHistoryHTML,exportHistoryXLSX};')(history.localDay));
   const buildHistorySettings = new Function(...Object.keys(deps),uiSource('src/ui/history-settings.ts')+';return buildHistorySettings;')(...Object.values(deps));
-  const MessageSounds = new Function('window','localStorage',uiSource('src/platform/message-sounds.ts')+';return MessageSounds;')(window,window.localStorage);
+  const MessageSounds = new Function('window','localStorage',...errorNames,uiSource('src/platform/message-sounds.ts')+';return MessageSounds;')(window,window.localStorage,...errorValues);
   const openHistorySearch = new Function(...Object.keys(deps),uiSource('src/ui/history-search.ts')+';return openHistorySearch;')(...Object.values(deps));
   const contactCard = new Function('t','el',uiSource('src/ui/contact-card.ts')+';return contactCard;')(t,dom.el);
   const UnreadState = new Function(uiSource('src/ui/unread-state.ts')+';return UnreadState;')();
   const PrivateMessages = new Function(...Object.keys(history),uiSource('src/ui/private-messages.ts')+';return PrivateMessages;')(...Object.values(history));
   const createMentionPicker = new Function('document','window',uiSource('src/ui/mention-picker.ts')+';return createMentionPicker;')(window.document,window);
-  instance = vm.runInNewContext(source + "\nnew LiteApp(bcClient);", { createMentionPicker, UnreadState, Lifetime, buildSettingsView, ...history, ...dom, ...modal, MessageSounds, openHistorySearch, buildHistorySettings, contactCard, PrivateMessages, HistorySession:sessionClass(window), contactName, window, document: window.document, localStorage: window.localStorage, bcClient, decodeBiography, appendChatLinks, MediaConsent, afcLovers, StabilityControls, openActivityDialog, icon, iconSelect, nameColor, sortRooms, canJoinRoom, isMobileLayout, bindPageSwipe, loadTextCatalog: async () => ({}), t, getLocale, setLocale, locales, isLocale });
+  instance = vm.runInNewContext(source + "\nnew LiteApp(bcClient);", { ...errors, createMentionPicker, UnreadState, Lifetime, buildSettingsView, ...history, ...dom, ...modal, MessageSounds, openHistorySearch, buildHistorySettings, contactCard, PrivateMessages, HistorySession:sessionClass(window), contactName, window, document: window.document, localStorage: window.localStorage, bcClient, decodeBiography, appendChatLinks, MediaConsent, afcLovers, StabilityControls, openActivityDialog, icon, iconSelect, nameColor, sortRooms, canJoinRoom, isMobileLayout, bindPageSwipe, loadTextCatalog: async () => ({}), t, getLocale, setLocale, locales, isLocale });
   return { instance, window, document: window.document, calls, replies, intervals, client:bcClient, state: () => current, emit(change) { if (change.friendsStatus === '查詢完成') change.friendsQueryState = 'ready'; current = { ...current, ...change }; listener(current); } };
 }
 
@@ -509,7 +510,7 @@ test('outgoing ItemMisc consent uses an in-page dialog and retries stale state o
   f.client.cuddleInfo=()=>({token:String(version),text:`ItemMisc pair #${version}`});
   f.client.activityOptions=()=>[{group:'ItemTorso',groupLabel:'軀幹',name:'cuddle:test',label:'貼貼',reason:null}];
   f.client.sendActivity=(_id,_group,_name,_mode,token)=>{
-    if(stale){stale=false;version=2;throw Error('Changed: please review again');}
+    if(stale){stale=false;version=2;throw new errors.UserError('Changed: please review again');}
     sent.push(token);
   };
   f.emit({phase:'in-room',room:{Name:'Room',Limit:10},characters:[{MemberNumber:55,Name:'Friend'}]});
@@ -764,7 +765,7 @@ test('stability controls expose local audio, handle wake lock denial, and show l
   assert.equal(f.document.querySelector('input[type=file]').accept, 'audio/*');
   const label = [...f.document.querySelectorAll('label')].find(n => n.textContent.includes('保持螢幕'));
   Object.defineProperty(f.document, 'visibilityState', { value: 'visible', configurable: true });
-  Object.defineProperty(f.window.navigator, 'wakeLock', { value: { request: async () => { throw new Error('denied'); } } });
+  Object.defineProperty(f.window.navigator, 'wakeLock', { value: { request: async () => { throw Object.assign(new Error('denied'), { name: 'NotAllowedError' }); } } });
   label.querySelector('input').click();
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.match(f.document.body.textContent, /系統拒絕/);
@@ -822,7 +823,7 @@ test('safeword failures stay inside the Lite dialog and cancel never sends an op
   const f=setup();
   f.window.confirm=()=>assert.fail('browser confirm'); f.window.alert=()=>assert.fail('browser alert');
   f.emit({phase:'in-room',room:{Name:'Test'}});
-  f.client.activateSafeword=()=>{throw Error('test failed upload');};
+  f.client.activateSafeword=()=>{throw new errors.UserError('test failed upload');};
   f.document.getElementById('room-safeword').click();
   f.document.querySelector('[data-safeword=revert]').click();
   f.document.querySelector('[data-safeword-confirm=revert]').click();
@@ -1323,4 +1324,58 @@ test('mention picker handles fullwidth input, names with spaces and IME completi
  input.value='@55';input.setSelectionRange(3,3);input.dispatchEvent(new f.window.Event('focus'));assert.equal(list.hidden,false);
  input.value='mail@example.org';input.setSelectionRange(input.value.length,input.value.length);input.dispatchEvent(new f.window.Event('input'));assert.equal(list.hidden,true);
  await f.window.happyDOM.close();
+});
+
+function silenced(method, run) {
+  const original = console[method], calls = [];
+  console[method] = (...args) => { calls.push(args); };
+  return Promise.resolve().then(run).then(() => calls, error => { throw error; }).finally(() => { console[method] = original; });
+}
+
+test('wake lock refusals and unexpected failures are reported differently', async () => {
+  const f = setup();
+  f.document.getElementById('nav-settings').click();
+  const label = [...f.document.querySelectorAll('label')].find(n => n.textContent.includes('保持螢幕'));
+  Object.defineProperty(f.document, 'visibilityState', { value: 'visible', configurable: true });
+  const bug = new TypeError('wakeLock.request is not a function');
+  Object.defineProperty(f.window.navigator, 'wakeLock', { value: { request: async () => { throw bug; } } });
+  const calls = await silenced('error', async () => {
+    label.querySelector('input').click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+  });
+  const status = [...f.document.querySelectorAll('[role=status]')].map(node => node.textContent).join('|');
+  assert.doesNotMatch(status, /系統拒絕/, 'a bug is not reported as an unsupported or denied wake lock');
+  assert.match(status, /操作失敗/);
+  assert.ok(calls.some(args => args.includes(bug)));
+  await f.window.happyDOM.close();
+});
+
+test('unexpected errors in the safeword dialog show a generic message instead of technical text', async () => {
+  const f = setup();
+  f.emit({ phase: 'in-room', room: { Name: 'Test' } });
+  f.client.activateSafeword = () => { throw new TypeError("Cannot read properties of undefined (reading 'Appearance')"); };
+  f.document.getElementById('room-safeword').click();
+  f.document.querySelector('[data-safeword=revert]').click();
+  const calls = await silenced('error', async () => { f.document.querySelector('[data-safeword-confirm=revert]').click(); });
+  const alert = f.document.querySelector('.safeword-dialog [role=alert]');
+  assert.equal(alert.textContent, t('m072'));
+  assert.doesNotMatch(alert.textContent, /Appearance/);
+  assert.equal(calls.length, 1);
+  assert.equal(f.document.querySelector('[data-safeword-confirm=revert]').disabled, false);
+  await f.window.happyDOM.close();
+});
+
+test('unexpected errors while sending chat show a generic notice and are logged', async () => {
+  const f = setup();
+  f.emit({ phase: 'in-room', room: { Name: 'Test', Limit: 10 }, characters: [] });
+  const bug = new ReferenceError('secretInternalName is not defined');
+  f.client.sendChat = () => { throw bug; };
+  const input = f.document.querySelector('#chat-form textarea, form textarea, textarea');
+  assert.ok(input, 'chat input exists');
+  input.value = 'hello'; input.dispatchEvent(new f.window.Event('input', { bubbles: true }));
+  const calls = await silenced('error', async () => { input.closest('form').dispatchEvent(new f.window.Event('submit', { cancelable: true, bubbles: true })); });
+  assert.doesNotMatch(f.document.body.textContent, /secretInternalName/);
+  assert.match(f.document.body.textContent, new RegExp(t('m167')));
+  assert.ok(calls.some(args => args.includes(bug)));
+  await f.window.happyDOM.close();
 });
