@@ -1,6 +1,7 @@
 import LZString from 'lz-string';
 import { resolveItemProperties } from './item-properties-helper.mjs';
 import { loadTypeScript } from './load-typescript.mjs';
+import { errors, errorNames, errorValues } from './errors-helper.mjs';
 import { interactionPermission } from "./permissions-helper.mjs";
 import { renderAction, dictionaryText, pronounEntries } from './action-helper.mjs';
 import { receivedSpeech } from './speech-helper.mjs';
@@ -17,7 +18,7 @@ import { afcLovers, embeddedAction } from './community-helper.mjs';
 import { validAppearance, copyAppearance, releaseAppearance } from './safety-helper.mjs';
 import { decodeFriendNames, contactName } from './history-helper.mjs';
 
-async function setup(environment, relayAvailable = true, account = {}, storage = new Map()) {
+async function setup(environment, relayAvailable = true, account = {}, storage = new Map(), hooks = {}) {
   setLocale('zh');
   const handlers = new Map();
   const sent = [];
@@ -35,27 +36,33 @@ async function setup(environment, relayAvailable = true, account = {}, storage =
   const RoomSearch = new Function("window", loadTypeScript("src/network/room-search.ts")+";return RoomSearch;")({setTimeout(fn){timers.set(++timerId,fn);return timerId;},clearTimeout(id){timers.delete(id);}});
   const context = {
     echoPresence: new Function(loadTypeScript('src/network/echo-presence.ts')+';return echoPresence;')(),
-    bcxSummon: new Function("LZString",loadTypeScript("src/network/bcx-summon.ts")+";return bcxSummon;")(LZString),
+    bcxSummon: new Function("LZString",...errorNames,loadTypeScript("src/network/bcx-summon.ts")+";return bcxSummon;")(LZString,...errorValues),
     RoomSearch, interactionPermission,
     canFollowLeash: new Function('definitions','interactionPermission','resolveItemProperties',loadTypeScript('src/action/leash.ts')+';return canFollowLeash;')(definitions,interactionPermission,resolveItemProperties),
     LeashSession: new Function(loadTypeScript('src/network/leash-session.ts')+';return LeashSession;')(),
-    decodeFriendNames, contactName,
+    decodeFriendNames, contactName, ...errors,
     hasPenis, physicalGroup, textGroup, activityLabel, cuddleNames, cuddleReason, cuddleState, createCuddleItem, receivedSpeech,
     localStorage: { getItem(key) { return storage.get(key) ?? null; }, setItem(key, value) { storage.set(key, value); } },
-    io: () => socket, nativeActivities, activityReason, activityTargetReason, createActivityContext, extensionActivities, extensionText, renderAction, dictionaryText, pronounEntries, t, localizeStatus, validAppearance, copyAppearance, releaseAppearance, afcLovers, embeddedAction,
+    console: hooks.console ?? { warn() {}, error() {}, log() {} },
+    io: hooks.io ?? (() => socket), nativeActivities, activityReason, activityTargetReason, createActivityContext, extensionActivities, extensionText, renderAction, dictionaryText, pronounEntries, t, localizeStatus, validAppearance, copyAppearance, releaseAppearance, afcLovers, embeddedAction,
     exports: {},
     require: () => ({ io: () => socket }),
     window: { setTimeout(fn) { timers.set(++timerId, fn); return timerId; }, clearTimeout(id) { timers.delete(id); } },
     crypto: { randomUUID: () => 'message-id' },
     location: { origin: 'https://lite.example' },
     AbortSignal,
-    fetch: async () => ({ ok: relayAvailable, json: async () => relayAvailable ? ({ service: 'bc-lite-relay', version: 1 }) : ({}) }),
+    fetch: hooks.fetch ?? (async () => ({ ok: relayAvailable, json: async () => relayAvailable ? ({ service: 'bc-lite-relay', version: 1 }) : ({}) })),
   };
   const javascript = loadTypeScript('src/network/client.ts');
   vm.runInNewContext(`${javascript}\nexports.BcLiteClient = BcLiteClient;`, context);
   const client = new context.exports.BcLiteClient();
   let state;
   client.subscribe(value => { state = value; });
+  if (hooks.expectLoginError) {
+    let loginError;
+    try { await client.login('test', 'not-a-real-password'); } catch (error) { loginError = error; }
+    return { client, state: () => state, loginError };
+  }
   await client.login('test', 'not-a-real-password');
   if (!relayAvailable) return { client, handlers, sent, timers, state: () => state };
   handlers.get('LoginResponse')({ AccountName: 'test', Name: 'Test', ID: 'socket', MemberNumber: 123, Environment: environment, ...account });
@@ -1418,4 +1425,67 @@ test('BCX summon permission comes from own storage, not caller supplied members'
  f.state().player.ExtensionSettings.BCX=LZString.compressToBase64(JSON.stringify(data));
  assert.throws(()=>f.client.acceptSummon());
  f.client.disconnect();assert.equal(f.timers.size,0);
+});
+
+function captureConsole(method, run) {
+  const original = console[method], calls = [];
+  console[method] = (...args) => { calls.push(args); };
+  const restore = () => { console[method] = original; };
+  const result = run(calls);
+  return result instanceof Promise ? result.finally(restore).then(() => calls) : (restore(), calls);
+}
+
+test('login reports a relay probe failure as relay-not-ready and logs its real cause', async () => {
+  const cause = new TypeError('Failed to fetch');
+  const calls = await captureConsole('warn', async () => {
+    const f = await setup('PROD', true, {}, new Map(), { expectLoginError: true, console, fetch: async () => { throw cause; } });
+    assert.equal(f.loginError, undefined);
+    assert.equal(f.state().phase, 'error');
+    assert.match(f.state().status, /中繼未就緒/);
+  });
+  assert.ok(calls.some(args => args.includes(cause)));
+});
+
+test('login does not blame the relay when socket creation itself throws', async () => {
+  const bug = new TypeError('io is not a constructor');
+  const f = await setup('PROD', true, {}, new Map(), { expectLoginError: true, io: () => { throw bug; } });
+  assert.equal(f.loginError, bug, 'the original error reaches the caller instead of being swallowed');
+  assert.equal(f.state().phase, 'error');
+  assert.doesNotMatch(f.state().status, /中繼未就緒/);
+  assert.equal(f.state().status, t('m084'));
+});
+
+test('user-facing client errors are UserError so the UI can tell them from bugs', async () => {
+  const f = await setup('PROD');
+  assert.throws(() => f.client.sendChat('x'.repeat(1001)), error => error instanceof errors.UserError);
+  assert.throws(() => f.client.createRoom('', 'X', '', false, '', 10, {}), error => error instanceof errors.UserError);
+});
+
+test('BCX summon adapter returns null for malformed remote data and does not throw', () => {
+  const make = data => ({ player: { ExtensionSettings: { BCX: LZString.compressToBase64(JSON.stringify(data)) } }, room: null, characters: [] });
+  const bcxSummon = new Function('LZString', ...errorNames, loadTypeScript('src/network/bcx-summon.ts') + ';return bcxSummon;')(LZString, ...errorValues);
+  const rule = (extra = {}) => ({ disabledModules: [], conditions: { rules: { conditions: { alt_forced_summoning: { active: true, requirements: {}, data: { customData: { allowedMembers: [5], summoningText: 'come', summonTime: 10 } }, ...extra } } } } });
+  assert.deepEqual(bcxSummon(make(rule())), { members: [5], text: 'come', seconds: 10 });
+  const malformed = [
+    null, 5, 'text', [], {}, { disabledModules: 'x' }, { disabledModules: [], conditions: null },
+    { disabledModules: [], conditions: { rules: null } }, { disabledModules: [], conditions: { rules: { conditions: null } } },
+    { disabledModules: [], conditions: { rules: { conditions: { alt_forced_summoning: null } } } },
+    rule({ data: null }), rule({ data: {} }), rule({ data: { customData: null } }),
+    rule({ requirements: null }), rule({ requirements: 'x' }), rule({ requirements: { room: null, player: null } }),
+    rule({ requirements: { room: 'x' } }), rule({ requirements: { roomName: 7 } }), rule({ requirements: { player: 7 } }),
+    rule({ requirements: { player: null, orLogic: true } }),
+  ];
+  for (const data of malformed) assert.doesNotThrow(() => bcxSummon(make(data)), JSON.stringify(data));
+  for (const data of malformed.slice(0, 12)) assert.equal(bcxSummon(make(data)), null, JSON.stringify(data));
+  const broken = { player: { ExtensionSettings: { BCX: '@@not-base64@@' } }, room: null, characters: [] };
+  assert.equal(bcxSummon(broken), null);
+});
+
+test('BCX summon adapter surfaces unexpected decoder bugs instead of treating them as invalid data', () => {
+  const bug = new TypeError('decoder bug');
+  const bcxSummon = new Function('LZString', ...errorNames, loadTypeScript('src/network/bcx-summon.ts') + ';return bcxSummon;')({ decompressFromBase64() { throw bug; } }, ...errorValues);
+  assert.throws(() => bcxSummon({ player: { ExtensionSettings: { BCX: 'abc' } }, room: null, characters: [] }), error => error === bug);
+  const range = new RangeError('Invalid string length');
+  const tolerant = new Function('LZString', ...errorNames, loadTypeScript('src/network/bcx-summon.ts') + ';return bcxSummon;')({ decompressFromBase64() { throw range; } }, ...errorValues);
+  captureConsole('warn', () => assert.equal(tolerant({ player: { ExtensionSettings: { BCX: 'abc' } }, room: null, characters: [] }), null));
 });

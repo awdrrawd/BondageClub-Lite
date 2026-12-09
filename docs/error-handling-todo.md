@@ -23,18 +23,28 @@
 | `public/_worker.js`、`public/_monitor.js`、`public/monitor/monitor.js` | 伺服器端記錄上游失敗、設定錯誤與分析查詢失敗的分類原因（不含 token、Origin） |
 | `scripts/` | `bc-native-issue.mjs` 建立 label 失敗、`ci-changes.mjs` 取不到 diff、`translate-action-catalogs.mjs` 批次翻譯失敗時輸出原因 |
 
-## 待辦（會改變行為、API 或 UI 文案，需另外評估）
+## 已在 `fix/narrow-catch-errors` 處理（縮小 catch 範圍，避免吞掉真實錯誤）
 
-1. **畫面直接顯示 `error.message`**（`activity-dialog.ts:50`、`app.ts` 的 `run`、搜尋、登入、建立房間、送出聊天、cuddle、safeword，以及 `dialogs.ts:34`）：預期的使用者錯誤與非預期的 `TypeError` 混在一起，後者會顯示技術訊息且未記錄。建議建立 `UserError` 類別，只顯示它的訊息，其餘記錄並顯示通用文案。
-2. **`client.ts` 的 `login()`**：把 `connectSocket()` 移出 relay 檢查的 try，避免程式 bug 被當成連線失敗。
-3. **`history-session.ts` 的 `failed()`**：改為 `failed(error)`，讓 UI 區分配額不足、權限被拒與其他錯誤並給出對應提示。
-4. **`stability.ts:27`**：任何錯誤都顯示「不支援」。建議依 `error.name` 區分 `NotAllowedError`、不支援與其他錯誤。
-5. **`bcx-summon.ts:29`、`biography.ts:12`**：解析用的 `catch` 對所有錯誤都回傳 `null`／預設文字，連程式 bug 也被視為「資料無效」。建議只處理預期的解析錯誤，其餘重新拋出或記錄。
-6. **靜默的儲存讀寫**：`app.ts`（設定、帳號、效能、字型）、`message-sounds.ts:7`、`friend-names.ts:14`、`history-session.ts:48`、`chat-links.ts`。JSON 損毀時會靜默改用預設值；`app.ts:836` 寫入失敗連提示都沒有。建議損毀時一次性提示並清除該鍵。
-7. **`_monitor.js` 的後續項目**：同 BondageClub-Relay 的待辦——`network` 理由涵蓋逾時與程式例外、IIFE 在 try 外仍可能拋錯。另外檔頭註明「Lite 與 Relay 必須相同」，但兩邊已經有差異，建議改為共用或加上自動比對。
-8. **`translate-action-catalogs.mjs`**：確認 `unresolved` 項目最後會讓指令以非零結束碼結束，而非靜默略過。
-9. **測試**：現有測試只在失敗路徑印出新日誌，並未斷言。建議補上針對日誌與錯誤分類的測試。
-10. **日誌規範**：統一 `[BCLite]` 前綴與層級；確認瀏覽器端日誌不含帳號、密碼、訊息內容；Cloudflare 需啟用 observability 才看得到伺服器端日誌。
+| 區域 | 處理 |
+| --- | --- |
+| `shared/errors.ts`（新） | 新增 `UserError`、`userMessage()`、`readStoredJson()` 與錯誤分類輔助函式 |
+| `network/client.ts`、`ui/app.ts` | 所有「給玩家看的」錯誤改丟 `UserError`；畫面只顯示 `UserError` 的訊息，其餘（`TypeError` 等）記錄後顯示既有的通用文案 |
+| `ui/activity-dialog.ts`、`platform/dialogs.ts` | 同上，不再直接顯示 `error.message` |
+| `network/client.ts` `login()` | `connectSocket()` 移出 relay 檢查的 `try`：程式錯誤不再被誤報成「relay 無法連線」，狀態會重設並把原錯誤交給呼叫端 |
+| `storage/history-session.ts` | `failed()` 改為 `failed(error)`；`ui/app.ts` 以 `storageFailure()` 區分配額不足、權限被拒、程式錯誤與其他，程式錯誤不再被說成「請檢查儲存空間」 |
+| `platform/stability.ts` | 依 `error.name` 區分瀏覽器拒絕（`NotAllowedError` 等）與非預期錯誤，後者記錄並顯示通用文案 |
+| `network/bcx-summon.ts` | 移除整段 `try/catch`：只對解碼／`JSON.parse` 捕捉預期的資料錯誤，其餘結構以明確的型別檢查 fail closed |
+| `profile/biography.ts`、`profile/friend-names.ts` | 只把 `SyntaxError`／`RangeError` 視為資料損毀；其他錯誤以 `console.error` 記錄 |
+| 儲存讀取 | `app.ts`（顯示、效能、字型）、`message-sounds.ts`、`history-session.ts`、`client.ts` 最後房間、`chat-links.ts` 改用 `readStoredJson()`：JSON 損毀時記錄並清除該鍵；儲存空間不可用維持靜默降級 |
+| 儲存寫入 | `app.ts` 聊天字型寫入失敗改為記錄並顯示既有的「無法儲存設定」提示 |
+| 測試 | 新增 `tests/error-handling.test.mjs`，並在 `protocol`、`ui` 測試補上 login 錯誤分類、`UserError`、BCX 畸形資料、通用訊息與記錄的斷言 |
+
+## 待辦（需另外評估）
+
+1. **`_monitor.js` 的後續項目**：同 BondageClub-Relay 的待辦——`network` 理由涵蓋逾時與程式例外、IIFE 在 try 外仍可能拋錯。檔頭註明「Lite 與 Relay 必須相同」，但兩邊已有差異，須與 Relay 一起修改，建議改為共用或加上自動比對。
+2. **其他設定寫入**：`ui/app.ts`、`ui/settings-view.ts` 中寫入 `localStorage` 失敗只顯示提示、沒有記錄實際錯誤（配額不足或權限被拒）。
+3. **歷史紀錄失敗的提示**：`failed(error)` 已能分辨配額不足與權限被拒，但畫面目前仍共用同一則提示，尚未依原因給出不同說明。
+4. **日誌規範**：統一 `[BCLite]` 前綴與層級；確認瀏覽器端日誌不含帳號、密碼、訊息內容；Cloudflare 需啟用 observability 才看得到伺服器端日誌。
 
 ## 審查後判定為合理、不需修改
 

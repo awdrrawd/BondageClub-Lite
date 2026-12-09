@@ -1,10 +1,12 @@
+import { readStoredJson } from "../shared/errors";
 /** Local synthesized tones only; never request notification permission or media URLs. */
 export class MessageSounds {
   enabled = { beep: false, whisper: false, mention: false };
   private context: AudioContext | null = null;
   private last = 0;
   constructor() {
-    try { const value=JSON.parse(localStorage.getItem('bc-lite-sounds-v1') || '{}'); this.enabled={beep:value.beep===true,whisper:value.whisper===true,mention:value.mention===true}; } catch { /* optional storage */ }
+    const value=readStoredJson(localStorage,'bc-lite-sounds-v1') as Partial<Record<'beep'|'whisper'|'mention',unknown>> | null | undefined;
+    if (value && typeof value==='object') this.enabled={beep:value.beep===true,whisper:value.whisper===true,mention:value.mention===true};
   }
   async enable(kind: 'beep' | 'whisper' | 'mention', value: boolean): Promise<void> {
     this.enabled[kind]=value;
