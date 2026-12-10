@@ -8,12 +8,12 @@
 | --- | --- |
 | 密碼／短期登入狀態 | 分頁記憶體；供自動重連，不寫 localStorage、IndexedDB、Cookie 或網址；登出／重新整理後不再由 Lite 保留 |
 | 記住帳號 | 自願啟用；bc-lite-account-v1 明文帳號名稱，登出仍保留；取消或設定頁可刪除 |
-| 顯示／語言與數量偏好 | bc-lite-display-v1、bc-lite-performance-v1 |
+| 顯示／語言、聊天字級與數量偏好 | bc-lite-display-v1、bc-lite-chat-fonts-v1、bc-lite-performance-v1 |
 | 保存期限 | bc-lite-history-policy-v1 |
 | 最近房名 | `bc-lite-last-room-v1:<編碼環境>:<玩家ID>`；明文房名或 null，見[回房規則](mobile-connection-tests.md#登入回房) |
-| 永久媒體許可 | bc-lite-media-origins-v1；只保存許可 origin，本次許可只在記憶體 |
+| 永久媒體許可與 ACV 開關 | bc-lite-media-origins-v1、bc-lite-acv-v1；只保存許可 origin 與開關狀態，本次許可只在記憶體 |
 | 聊天／私訊／最近聯絡人 | 瀏覽器 IndexedDB bc-lite-history；訊息預設 7 天、聯絡人 30 天，可縮短或關閉 |
-| 外觀、安全詞基準、AFC 房名、召喚允許名單、草稿、诊斷 | 分頁記憶體；不寫歷史資料庫 |
+| 外觀、安全詞基準、AFC 房名、召喚開關與待處理召喚、草稿、診斷 | 分頁記憶體；不寫歷史資料庫（召喚允許名單來自遊戲內自己的 BCX 設定，Lite 不另存） |
 | 本機音訊 | 本機 File／Blob URL；不由 Lite 上傳，登出釋放 |
 
 「記住帳號」只控制帳號名稱，並不控制歷史保存。帳戶分區避免 UI 混用，並非加密或存取隔離；同源程式、可操作此瀏覽器的人與具權限擴充功能可能讀取明文資料。匯出的 TXT／HTML／Excel 檔案不受網站到期清理管理。
@@ -51,7 +51,7 @@ Lite 以 Hidden/BCLiteHello 自報 client: Lite，沒有版本、帳密或插件
 
 ## 訊息音效
 
-BEEP 與悄悄話通知音效各自開關，預設關閉，偏好以 bc-lite-sounds-v1 存 localStorage。音效由 Web Audio 本機產生，不下載聲音、不請求桌面通知權限。啟用時播放短音預覽；瀏覽器需使用者手勢解鎖，背景／鎖屏播放仍受瀏覽器限制。未讀計數只在分頁記憶體，不上傳已讀狀態。
+BEEP、悄悄話與被 @ 提及的通知音效各自開關，預設關閉，偏好以 bc-lite-sounds-v1 存 localStorage。音效由 Web Audio 本機產生，不下載聲音、不請求桌面通知權限。啟用時播放短音預覽；瀏覽器需使用者手勢解鎖，背景／鎖屏播放仍受瀏覽器限制。未讀計數只在分頁記憶體，不上傳已讀狀態。
 
 ## 驗收
 

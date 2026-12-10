@@ -19,17 +19,17 @@ npm run dev:ui
 
 ## 部署結構
 
-沿用現有 Cloudflare Pages，使用進階模式的 `dist/_worker.js`。不必建立另一個 Worker 網址、修改 DNS 或提供 API token。`_routes.json` 只把 `/socket.io/*` 和 `/api/relay-status` 交給 Worker，其餘頁面和素材由 Pages 直接提供。
+沿用現有 Cloudflare Pages，使用進階模式的 `dist/_worker.js`。不必建立另一個 Worker 網址、修改 DNS 或提供 API token。`_routes.json` 只把 `/socket.io/*`、`/api/relay-status` 和 `/api/monitor` 交給 Worker，其餘頁面和素材由 Pages 直接提供。
 
-連線現在是：瀏覽器 → 同網址 `/socket.io/` → Cloudflare Worker → BC。Worker 建立新握手並指定 `Origin: https://bondageprojects.elementfx.com`（參考 ShuangClient），不轉送瀏覽器 Cookie 或 Authorization；不解析、不記錄、不儲存帳密和聊天封包。登入後的所有聊天流量仍持續經過 Cloudflare，不是只代理登入一次。
+連線路徑：瀏覽器 → 同網址 `/socket.io/` → Cloudflare Worker → BC。Worker 建立新握手並指定 `Origin: https://bondageprojects.elementfx.com`（參考 ShuangClient），不轉送瀏覽器 Cookie 或 Authorization；不解析、不記錄、不儲存帳密和聊天封包。登入後的所有聊天流量仍持續經過 Cloudflare，不是只代理登入一次。
 
 來源相同檢查只限制其他網站借用中繼，不能阻擋自訂非瀏覽器程式；上游網址固定，不能透過參數變成任意代理。先限個人測試，再依實際用量決定是否開放多人使用。未配置額外資料庫、帳密環境變數或保活排程。
 
 ## 你要做的部署設定
 
-1. 將要部署的版本提交至你的 Git 倉庫。包含 `public/_worker.js`、`public/_routes.json`、src、package.json 和 lockfile；不用提交 dist/node_modules。
+1. 將要部署的版本提交至你的 Git 倉庫。包含 `public/_worker.js`、`public/_monitor.js`、`public/_routes.json`、src、package.json 和 lockfile；不用提交 dist/node_modules。
 2. Cloudflare Pages 選擇實際要發布的 Production branch；Build command `npm run ci`，Output directory `dist`，Root directory 指向本專案根目錄；Node 版本使用 `NODE_VERSION=24`。不要把歷史部署的分支名稱當成固定要求。
-3. 不用建立獨立 Workers 專案。Pages 會識別輸出根目錄中的 `_worker.js`，部署為 Pages Functions 進階模式。這一版已經有雲端運算部分；舊文件的「純靜態、不需要 Functions」不再適用。
+3. 不用建立獨立 Workers 專案。Pages 會識別輸出根目錄中的 `_worker.js`，部署為 Pages Functions 進階模式；本站不是純靜態部署，需要 Functions。
 4. 若曾設定 `SKIP_DEPENDENCY_INSTALL` 或只安裝 production dependencies，取消該自訂設定，以便建置 Vite/TypeScript。
 5. 不需要設定 `BC_ORIGIN`，程式有預設值。若你曾自行設定，先移除錯誤值，或將 Production 及 Preview 的該值設為 `https://bondageprojects.elementfx.com`（無 www、版本路徑或尾斜線）。它不是 BC 帳密。變更後重新部署。
 6. 等新部署成功，關掉舊 Lite 分頁，再開正式網址。清除舊頁面快取或強制重新整理，頁尾應顯示 `Relay v1`。
@@ -54,7 +54,7 @@ GitHub 驗證、Dependabot 與後台操作見[自動化設定](automation.md)。
 
 JSON 另有 upstream 與 note。這只證明中繼程式存在，不能證明 PROD。
 
-若顯示 Lite HTML、404 或舊頁面，表示 Worker／路由未部署；先查看建置與 Functions 部署記錄，確認輸出包含 `_worker.js` 和 `_routes.json`，不要先測帳密。
+若顯示 Lite HTML、404 或舊頁面，表示 Worker／路由未部署；先查看建置與 Functions 部署記錄，確認輸出包含 `_worker.js`、`_monitor.js` 和 `_routes.json`，不要先測帳密。
 
 ### 2. 確認連線走中繼
 

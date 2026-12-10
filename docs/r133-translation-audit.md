@@ -1,5 +1,7 @@
 # R133 翻譯檢查（2026-10-18）
 
+這是 2026-10-18 的快照，不隨後續審校更新；目前待審校項目以 `node scripts/report-bc-review.mjs` 的輸出為準。
+
 比較 Lite `ca1a14e` 與 BC 鏡像 `0d4c1cf69ef8eed7acf301f51f831b3c34c1f6f4`（上游 `226381ce84c2`，R133）。
 
 ## 已修復的更新流程
@@ -30,4 +32,4 @@ Lite 使用自己的 JSON 字庫；InformationSheet/MainHall 的外掛修正不�
 
 ## 驗證
 
-完整 `npm run ci`：文件、型別、建置及 317 項測試通過。最後增加 ActivityAsset 驗證後，6 項更新流程測試再次通過。未部署、未進行真實聊天封包測試。
+當時完整 `npm run ci`（文件、型別、建置及測試）通過；最後增加 ActivityAsset 驗證後，更新流程測試再次通過。測試數量不在此記錄，以當次輸出為準。未部署、未進行真實聊天封包測試。

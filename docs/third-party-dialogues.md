@@ -12,7 +12,7 @@
 | `../BCJS/LSCG-main/src/Modules/activities.ts` | `LSCG_` 名稱 | [GNU GPL v3](licenses/LSCG-GPL-3.0.txt) |
 | `../BCJS/echo-activity-ext-main/src/components/` | 原始 activity.Name | [來源授權與作者名單](licenses/ECHO-activity-license.txt)，CC BY-NC-SA 4.0 |
 
-擷取會將各來源的模板組織成 BC `ChatOther-部位-動作`／`ChatSelf-部位-動作` 查表；小酥的 `{0}`／`{1}`／`{2}` 改為 BC 字典佔位符／對應部位文字。LSCG 無中文版本的句子保留英文。未載入插件邏輯、圖像或音效。重新擷取請在開發環境保留上述來源目錄後執行 `node scripts/build-plugin-catalog.mjs`；部署建置無需下載來源仓庫。
+擷取會將各來源的模板組織成 BC `ChatOther-部位-動作`／`ChatSelf-部位-動作` 查表；小酥的 `{0}`／`{1}`／`{2}` 改為 BC 字典佔位符／對應部位文字。LSCG 無中文版本的句子保留英文。未載入插件邏輯、圖像或音效。重新擷取請在開發環境保留上述來源目錄後執行 `node scripts/build-plugin-catalog.mjs`；部署建置無需下載來源倉庫。
 
 LCE 的網域許可、AFC 的共享資料／房間 BEEP、BCX 的召喚 BEEP／替代文字、QuickInteraction 的文字 Action 機制用作協定及行為參考；沒有打包其完整執行引擎。
 
