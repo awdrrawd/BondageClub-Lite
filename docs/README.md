@@ -17,11 +17,13 @@
 | 搜尋、建房、好友、聊天、回覆、翻譯及 DOM 更新 | [房間與聊天驗收](chat-layout-tests.md) |
 | 本機歷史、搜尋、未讀、期限及 TXT／HTML／Excel 匯出 | [本機紀錄](local-history-and-contacts.md) |
 | 帳號、資料流向、媒體許可、通知音效與外觀保護 | [隱私與外觀](privacy-and-appearance.md) |
+| 公開負載監看頁的設定、隱私與指標 | [負載監看](monitor.md) |
 | 原生活動、擴展文字、AFC、召喚與 Lite 識別 | [活動與社群協定](chat-native-identity-tests.md) |
 | R132 精簡物品屬性、共用解析與回歸測試 | [R132 相容性](r132-compatibility.md) |
 | ECHO 貼貼的確認、配對、寫入與雙人測試 | [貼貼驗收](echo-cuddle-tests.md) |
 | URL／影音許可、安全詞與確認對話框 | [媒體與安全詞](links-safeword-tests.md) |
-| 翻譯來源、覆寫與建置方法 | [翻譯貢獻指南](../src/translations/README.md) |
+| 翻譯來源、覆寫與建置方法 | [翻譯貢獻指南](../src/translations/README.md)、[R133 翻譯檢查（快照）](r133-translation-audit.md) |
+| 錯誤處理與日誌的現況與待辦 | [錯誤處理審查](error-handling-todo.md) |
 | 素材、圖示、BC 與插件文字來源 | [第三方素材](THIRD-PARTY-NOTICES.md)、[第三方文字](third-party-dialogues.md)、[授權文字](licenses/) |
 
 「架構導覽（HTML）」直接開啟已部署的網站頁面。原始檔位於 `docs/architecture/index.html`，部署時建置到 `dist/docs/architecture/index.html`；其他 Markdown 是倉庫文件，不假設已隨網站部署。

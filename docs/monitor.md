@@ -11,7 +11,7 @@
 | BC Relay | [開啟監看](https://bondageclub-relay.pages.dev/monitor/) | [操作說明](https://bondageclub-relay.pages.dev/monitor/guide.html) | [monitor.md](https://bondageclub-relay.pages.dev/monitor/monitor.md) |
 | BC Lite | [開啟監看](https://bondageclub-lite.pages.dev/monitor/) | [操作說明](https://bondageclub-lite.pages.dev/monitor/guide.html) | [monitor.md](https://bondageclub-lite.pages.dev/monitor/monitor.md) |
 
-`/monitor` 會轉向 `/monitor/`，不需要先開首頁。Markdown 原文由 `docs/monitor.md` 在組建時複製，不需另外維護；瀏覽器可能顯示原文或下載，閱讀排版請使用網頁版操作說明。上述新增路徑須在本次變更部署成功後才會生效。
+`/monitor` 會轉向 `/monitor/`，不需要先開首頁。Markdown 原文由 `docs/monitor.md` 在組建時複製，不需另外維護；瀏覽器可能顯示原文或下載，閱讀排版請使用網頁版操作說明。
 
 監看頁可公開訪問，但只有設定好下方 Cloudflare 環境變數後才會有統計資料；未啟用不代表請求量為零。若自行部署，將網址換成自己的網域即可，統計仍只查詢該部署設定的專案。
 
@@ -23,7 +23,7 @@
 
 不公開 Token、帳號 ID、內部 scriptName、IP、訪客、聊天或原始錯誤。只按伺服器設定的專案查詢；訪客不能改帳號、時段或 GraphQL。
 
-數據可能延遲或抽樣，不是即時壓力、帳單、在線人數或遊戲可用性。CPU 百分位數不能加總成 CPU 總量；Worker 執行錯誤不等於 HTTP 4xx／5xx。無資料顯示未知，不以 0 代替。帳號共享的免费額度不能用單站請求推算，因此不顯示剩餘百分比。
+數據可能延遲或抽樣，不是即時壓力、帳單、在線人數或遊戲可用性。CPU 百分位數不能加總成 CPU 總量；Worker 執行錯誤不等於 HTTP 4xx／5xx。無資料顯示未知，不以 0 代替。帳號共享的免費額度不能用單站請求推算，因此不顯示剩餘百分比。
 
 ## Cloudflare 設定（兩個專案各做一次）
 
@@ -52,7 +52,7 @@ Pages 的內部 Worker 名稱不一定等於網站名稱，**不要猜**。
 - 查詢節點若是 `pagesFunctionsInvocationsAdaptiveGroups`，維持預設；若是 `workersInvocationsAdaptive`，設定 MONITOR_DATASET。
 - 只複製上述名稱，不分享 Authorization、Cookie、整份 HAR 或帳號資料。
 
-如介面找不到，先不要亂填；可依官方 [Pages API](https://developers.cloudflare.com/api/resources/pages/) 的 Get project 結果查看 `production_script_name`。此方法需另有 Pages 唯讀權限；一般使用管理頁查詢即可，無需扩大監看 Token 權限。
+如介面找不到，先不要亂填；可依官方 [Pages API](https://developers.cloudflare.com/api/resources/pages/) 的 Get project 結果查看 `production_script_name`。此方法需另有 Pages 唯讀權限；一般使用管理頁查詢即可，無需擴大監看 Token 權限。
 
 ### 排錯
 
@@ -61,7 +61,7 @@ Pages 的內部 Worker 名稱不一定等於網站名稱，**不要猜**。
 - 未回傳資料：檢查 scriptName／正式環境／資料集及時段；不要當作零流量。
 - 無法取得統計：檢查 Token 是否過期、Account Analytics Read 權限與帳號範圍、Cloudflare GraphQL 是否支援該資料集。公開 API 故意不回傳原始錯誤。
 
-尚未取得此帳號的 Token，所以本次只能驗證建置及模擬 API 回應；**真實資料集與 scriptName 必須完成設定後對照 Cloudflare 驗證**。
+自動測試只驗證建置及模擬 API 回應，不使用真實 Token；**真實資料集與 scriptName 必須完成設定後對照 Cloudflare 驗證**。
 
 ## 快取及維護
 

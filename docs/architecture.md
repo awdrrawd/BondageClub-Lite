@@ -34,7 +34,7 @@ Cloudflare Pages 靜態資源 → 瀏覽器 LiteApp
 | src/ui/app.ts | 訂閱快照、導覽、局部 DOM 更新、草稿、歷史分頁及帳戶切換 |
 | src/ui/room-list.ts、private-messages.ts | 房間排序／可加入狀態；私訊合併與排序快取 |
 | src/ui/history-search.ts | 本機歷史搜尋，每頁 50 筆；同房間／同對話上下文，帳戶與請求序號隔離 |
-| src/platform/message-sounds.ts | BEEP／悄悄話獨立開關；Web Audio 本機短音，使用者手勢解鎖與 700ms 合併 |
+| src/platform/message-sounds.ts | BEEP／悄悄話／被 @ 提及獨立開關；Web Audio 本機短音，使用者手勢解鎖與 700ms 合併 |
 | src/ui/activity-dialog.ts、history-settings.ts | 活動選單與送出前條件刷新；保存設定與按日匯出 |
 | src/ui/dom.ts、contact-card.ts、icons.ts、icon-select.ts、style.css | 安全 DOM 元件、卡片、本機 SVG、選單及響應式版面；國旗採本站雜湊 SVG URL，其他圖示保留內嵌 SVG |
 | src/storage/history.ts | 白名單資料、IndexedDB v2、雙向索引分頁、到期清理及 TXT 匯出 |
@@ -83,7 +83,7 @@ BC 事件 → client.patch → 新 ClientSnapshot
 - 首次掛載、帳戶／連線階段／房間切換，以及主動切頁、對話、語言或部分顯示設定仍可能重建。組字期間延後結構更新。
 - 每分鐘呼叫歷史維護觀察；到期清理約每小時檢查，不是定時重新建立 UI。
 
-房間 live ring 可選 600／1500／3000 則，DOM 每批 50／100／200 則（預設 100）。私訊 DOM 每頁 60 則。節點移除前釋放媒體；未修改的節點與播放器維持掛載。驗收见[房間與聊天](chat-layout-tests.md)。
+房間 live ring 可選 600／1500／3000 則，DOM 每批 50／100／200 則（預設 100）。私訊 DOM 每頁 60 則。節點移除前釋放媒體；未修改的節點與播放器維持掛載。驗收見[房間與聊天](chat-layout-tests.md)。
 
 ## 本機歷史與記憶體
 
@@ -97,7 +97,7 @@ IndexedDB `bc-lite-history` v2 的 messages／contacts 按環境及玩家 ID 分
 
 ## 文字與活動管線
 
-介面與動作目錄支援 zh／en／ru。俄文 UI 隨前端載入，BC 俄文差異表按語言選擇載入；插件缺漏回退英文。build-text-catalog.mjs 從 RU 資源取文，拒絕遺失角色／物品替換標記的譯文。
+介面與動作目錄支援 en／de／fr／ru／zh-cn／zh／uk／ja／ko（清單以 src/i18n/index.ts 為準）。UI 字典全部隨前端載入；動作目錄先載入英文基底，再載入所選語言差異，插件缺漏回退英文。build-text-catalog.mjs 從上游各語言資源取文，拒絕遺失角色／物品替換標記的譯文。
 
 1. client 過濾控制訊息；Chat／Whisper 可附加發送者分享的 Original，普通聊天不套用動作翻譯。
 2. action/embedded 處理可讀插件替代文字；action/render 以文字表和 Dictionary 代入玩家、物品、部位。
@@ -135,7 +135,6 @@ npm run dev:ui
 
 build／dev 的前置步驟重建文字產物；開發伺服器運行期間修改翻譯後需另跑 `npm run catalog:compile`。只有更新上游擷取資料才需本機 BC／插件來源目錄。不要手改 generated/。
 
-已完成的一次性 UI 翻譯遷移腳本已移除；需要查閱時使用 Git 歷史。
 
 UI 預覽禁止外部媒體，且不包含在正式建置。happy-dom、fake-indexeddb 與模擬 socket 驗證邏輯、節點身分與競態，不能取代真實版面、手機鍵盤、Cloudflare PROD 或雙人插件測試。第三方來源與授權依[文件導覽](README.md)查閱。
 
@@ -145,19 +144,19 @@ UI 預覽禁止外部媒體，且不包含在正式建置。happy-dom、fake-ind
 
 搜尋由 HistorySession 等待寫入後交給 HistoryStore 的 ownerKindTime 索引游標，結果每頁最多 50 筆，以時間與唯一鍵排序；不把整個資料庫載入 UI。上下文前 10／後 10 筆限制於同房間或同私訊對象。搜尋與上下文只顯示文字，不載入媒體、不改變房間與草稿。
 
-暫時斷線由 UI 保留 recoveryRoom 作閱讀用途；真實連線快照仍決定發送權限。同帳戶回到同名房間保留 DOM，登出、帳戶變更或換房重新建立對應畫面。草稿不自動重送。BEEP／悄悄話音效偏好存 bc-lite-sounds-v1，預設皆關閉；不請求桌面通知權限。
+暫時斷線由 UI 保留 recoveryRoom 作閱讀用途；真實連線快照仍決定發送權限。同帳戶回到同名房間保留 DOM，登出、帳戶變更或換房重新建立對應畫面。草稿不自動重送。BEEP／悄悄話／被 @ 提及的音效偏好存 bc-lite-sounds-v1，預設皆關閉；不請求桌面通知權限。
 
 ## 插件 API
 
 src/extensions/api.ts 建立 BCLite v1，同步事件由 client.subscribeMessages 提供，與畫面／歷史快照訂閱分離。插件只能透過現有 client 方法送出，原生活動使用嚴格條件及共用線上玩家權限檢查。沒有暴露帳密、Socket、外觀寫入及房主／地圖功能。完整介面見[插件 API](plugin-api.md)。
 
-## 架構檢視與後續整理
+## 架構檢視與模組邊界
 
 目前靜態執行期 import 圖無循環。ui/app.ts 只匯出類別，建構時注入 UiClient（定義於 ui/client-contract.ts）與掛載節點；正式入口與 preview/main.ts 各自建立實例。離線預覽的執行期依賴不包含 network/client.ts。TypeScript 已啟用未使用局部變數／參數檢查，但它不涵蓋所有未使用 export、動態翻譯鍵或外部插件 API。
 
-已清除無引用的 defaultHistoryPolicy、測試專用 activityInventoryReason 包裝及已完成的 UI 遷移工具。build-extension-rules.mjs 仍有人工更新用途，動態載入的翻譯、插件相容分支與 BCLite 公開入口保留。
+build-extension-rules.mjs 仍有人工更新用途；動態載入的翻譯、插件相容分支與 BCLite 公開入口不視為無引用程式碼，不得因靜態掃描看不到引用而移除。
 
-本輪整理：
+模組邊界：
 
 - `ui/settings-view.ts` 負責設定頁組裝，透過窄介面接收設定與操作；`ui/unread-state.ts` 集中訊息去重、各對象未讀數與已讀標記，UI 只提供目前是否正在閱讀。
 - `network/room-search.ts` 管理搜尋排隊、逾時及重連重試。`network/client.ts` 仍是唯一 Socket 擁有者，搜尋模組只透過注入的操作發送請求。
@@ -166,13 +165,17 @@ src/extensions/api.ts 建立 BCLite v1，同步事件由 client.subscribeMessage
 - `action/interaction-permission.ts` 集中官方線上玩家 0–5 級互動規則：主人、戀人、白名單、黑名單與支配聲望。UI 與插件每次送出均使用最新快照檢查；缺資料不推定允許，相容模式不繞過。貼貼維持獨立的雙方確認與只改自身欄位流程。
 - 搜尋模組以 reset／complete／takeRecovery 管理狀態轉移，client 不直接修改搜尋排隊或重連欄位。
 
-這次調整模組責任與清理入口，已補齊線上互動關係規則；未新增物品操作。貼貼協定協調、帳戶與房間畫面仍由 client／LiteApp 統籌；沒有為了縮短檔案而把同一狀態任意分散到多個 Socket 或視圖控制器。
+線上互動關係規則集中於 interaction-permission；未提供物品操作。貼貼協定協調、帳戶與房間畫面由 client／LiteApp 統籌，不為了縮短檔案而把同一狀態任意分散到多個 Socket 或視圖控制器。
 
-English: Settings composition, unread accounting, room-search retries and UI resource cleanup now have dedicated modules. UI and plugins share online permission levels 0–5, including ownership, lovers, lists and dominance, with missing-data rejection. Tests remove module declarations structurally while preserving source strings. The client remains the sole socket owner; disposal of a UI does not disconnect it. NPC and inventory operations remain outside this refactor.
+English: Settings composition, unread accounting, room-search retries and UI resource cleanup have dedicated modules. UI and plugins share online permission levels 0–5, including ownership, lovers, lists and dominance, with missing-data rejection. Tests remove module declarations structurally while preserving source strings. The client remains the sole socket owner; disposal of a UI does not disconnect it. NPC and inventory operations remain outside this refactor.
 
 ## 牽引與招喚
 
-`action/leash.ts` 只讀檢查牽引裝備、效果、鎖具與共用關係權限；`network/leash-session.ts` 保存已驗證牽引者，處理放開、ping 及短暫離房窗口。client 使用既有 RoomSearch 查詢目標，返回後再驗證權限及容量，才送出離房／加入。控制封包不進訊息事件或歷史，不寫外觀。BCX 相容招喚使用獨立的本機允許名單與人工接受。設定、限制與雙人驗收見[活動與社群協定](chat-native-identity-tests.md)。
+`action/leash.ts` 只讀檢查牽引裝備、效果、鎖具與共用關係權限；`network/leash-session.ts` 保存已驗證牽引者，處理放開、ping 及短暫離房窗口。client 使用既有 RoomSearch 查詢目標，返回後再驗證權限及容量，才送出離房／加入。控制封包不進訊息事件或歷史，不寫外觀。BCX 相容招喚由本機開關啟用，允許名單、招喚詞與倒數只讀自己的 BCX 設定（見下）。設定、限制與雙人驗收見[活動與社群協定](chat-native-identity-tests.md)。
+
+BCX 招喚只讀自己的 `ExtensionSettings.BCX`（LZString Base64）：`conditions.rules.conditions.alt_forced_summoning`。接收開關不寫入 BCX。支援名單、招喚詞、倒數及房間／房名／指定玩家觸發條件；角色觸發等不支援條件拒絕執行。收到允許名單內成員的招喚 BEEP 後倒數，倒數結束自動前往，期間可忽略；有效期為倒數加 60 秒，前往前再次驗證權限與房間。OnlineSharedSettings 未提供相同完整私有規則，不作權限後備來源。
+
+BCX summons read the player’s private ExtensionSettings.BCX storage, never the local allowlist. Unsupported conditions fail closed. The in-app switch only enables receiving; the countdown ends in an automatic move unless dismissed.
 
 ## 原生回覆與 ACV 顯示
 
@@ -180,14 +183,12 @@ English: Settings composition, unread accounting, room-search retries and UI res
 
 ### 訊息傳送確認 / Delivery confirmation
 
-送出的聊天以 MsgId 追蹤，僅自己帳號的伺服器回傳可確認。15 秒未回傳或斷線標記未確認，不自動重送；遲到回傳仍可確認。最多保留最近 20 筆狀態。私訊本機副本不算確認，伺服器未回傳時維持未確認。此狀態不是對方已讀證明。
+送出的聊天以 MsgId 追蹤，僅自己帳號的伺服器回傳可確認。15 秒未回傳或斷線標記未確認，不自動重送；遲到回傳仍可確認。畫面只顯示「傳送中」；未確認不另顯示通知，因為缺少回傳不等於傳送失敗。最多保留最近 20 筆狀態。私訊本機副本不算確認，伺服器未回傳時維持未確認。此狀態不是對方已讀證明。
 
 Outgoing messages are confirmed only by a matching server echo from the sender. A 15-second timeout or disconnect marks delivery unconfirmed; no automatic resend occurs. Late echoes can confirm the latest 20 tracked messages. Local whisper copies do not confirm delivery. This is not a read receipt.
 
-BCX 招喚現在只讀自己的 `ExtensionSettings.BCX`（LZString Base64）：`conditions.rules.conditions.alt_forced_summoning`。接收開關不寫入 BCX。支援名單、招喚詞、倒數及房間／房名／指定玩家觸發條件；角色觸發等不支援條件拒絕執行。OnlineSharedSettings 未提供相同完整私有規則，不作權限後備來源。
+## 輸入框與設定頁
 
-BCX summons read the player’s private ExtensionSettings.BCX storage, never the local allowlist. Unsupported conditions fail closed. Unconfirmed delivery notices are hidden because missing echoes do not prove delivery failure.
-
-`ui/mention-picker.ts` 統一管理房間輸入框的 TAG 候選、中文輸入法與鍵盤／觸控選取，不增加全域監聽、定時掃描或個人資料網路查詢。設定导覽由 `.settings-sticky` 單一元素負責固定，按鈕與斜標樣式集中維護。
+`ui/mention-picker.ts` 統一管理房間輸入框的 TAG 候選、中文輸入法與鍵盤／觸控選取，不增加全域監聽、定時掃描或個人資料網路查詢。設定導覽由 `.settings-sticky` 單一元素負責固定，按鈕與斜標樣式集中維護。
 
 `ui/mention-picker.ts` owns composer-local suggestions and input handling. Settings navigation has one sticky container; no polling or global mention listeners are required.
