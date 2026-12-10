@@ -45,6 +45,10 @@
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
-    "wrangler": "4.169.0"
-  }
+    "wrangler": "4.172.1"
+  },
+  "//overrides": [
+    "sharp: PR47 security override. 上游相依升級後移除。",
+    "engine.io-client.ws: PR48。engine.io-client 把 ws 釘在 ~8.21.0（有 GHSA-37g9-w4hg-h9qr）。移除條件：engine.io-client 放寬 ws 範圍後，刪掉此 override，重跑 npm install 與 npm audit --omit=dev，確認 ws 仍 >=8.23.1。"
+  ]
 }
