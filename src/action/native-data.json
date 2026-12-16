@@ -98,10 +98,9 @@
       ],
       "self": [],
       "prerequisites": [
-        "ZoneAccessible",
         "UseMouth",
         "TargetMouthBlocked",
-        "TargetNeeds-GagItem"
+        "TargetNeeds-MouthBlockedItem"
       ],
       "special": false
     },
@@ -280,8 +279,8 @@
       ],
       "self": [],
       "prerequisites": [
-        "IsGagged",
-        "Needs-GagItem"
+        "MouthBlocked",
+        "Needs-MouthBlockedItem"
       ],
       "special": false
     },
@@ -1840,38 +1839,68 @@
     "HairFront": [
       "HairFront1",
       "HairFront1b",
+      "HairFront1c",
+      "HairFront1d",
       "HairFront2",
       "HairFront2b",
+      "HairFront2c",
+      "HairFront2d",
       "HairFront3",
       "HairFront3b",
+      "HairFront3c",
+      "HairFront3d",
       "HairFront4",
       "HairFront4b",
+      "HairFront4c",
+      "HairFront4d",
       "HairFront5",
       "HairFront5b",
+      "HairFront5c",
+      "HairFront5d",
       "HairFront6",
       "HairFront6b",
+      "HairFront6c",
+      "HairFront6d",
       "HairFront7",
       "HairFront7b",
+      "HairFront7c",
+      "HairFront7d",
       "HairFront8",
       "HairFront8b",
+      "HairFront8c",
+      "HairFront8d",
       "HairFront9",
       "HairFront9b",
+      "HairFront9c",
+      "HairFront9d",
       "HairFront10",
       "HairFront10b",
+      "HairFront10c",
+      "HairFront10d",
       "HairFront11",
       "HairFront11b",
       "HairFront12",
       "HairFront12b",
+      "HairFront12c",
+      "HairFront12d",
       "HairFront13",
       "HairFront13b",
       "HairFront14",
       "HairFront14b",
+      "HairFront14c",
+      "HairFront14d",
       "HairFront15",
+      "HairFront15b",
       "HairFront16",
+      "HairFront16b",
       "HairFront17",
       "HairFront17b",
+      "HairFront17c",
+      "HairFront17d",
       "HairFront18",
+      "HairFront18b",
       "HairFront19",
+      "HairFront19b",
       "HairFront20",
       "HairFront21",
       "HairFront22",
@@ -1887,8 +1916,11 @@
       "HairFront29",
       "HairFront29b",
       "HairFront30",
+      "HairFront30b",
       "HairFront31",
+      "HairFront31b",
       "HairFront32",
+      "HairFront32b",
       "HairFront33",
       "HairFront33b",
       "HairFront34",
@@ -1904,6 +1936,8 @@
       "HairFront40b",
       "HairFront41",
       "HairFront41b",
+      "HairFront41c",
+      "HairFront41d",
       "HairFront42",
       "HairFront42b",
       "HairFront43",
@@ -1927,10 +1961,12 @@
       "HairFront53",
       "HairFront54",
       "HairFront55",
+      "HairFront55b",
       "HairFront56",
       "HairFront56b",
       "HairFront57",
       "HairFront58",
+      "HairFront58b",
       "HairFront59",
       "HairFront60",
       "HairFront61",
@@ -1952,7 +1988,9 @@
       "HairFront74",
       "HairFront75",
       "HairFront76a",
-      "HairFront76b"
+      "HairFront76b",
+      "EmberSweep",
+      "BraidedVikingRealistic"
     ],
     "HairBack": [
       "HairNone",
@@ -2074,7 +2112,9 @@
       "HairBack85",
       "HairBack86",
       "HairBack86b",
-      "HairBack87"
+      "HairBack87",
+      "EmberSweep",
+      "BraidedVikingRealistic"
     ],
     "Eyebrows": [
       "Eyebrows1",
@@ -2340,6 +2380,13 @@
         "ItemTorso2"
       ]
     },
+    "Cloth/RavenLeatherTop": {
+      "Expose": [
+        "ItemTorso",
+        "ItemTorso2"
+      ]
+    },
+    "Cloth/SimpleStripeTShirt": {},
     "Cloth/CollegeOutfit1": {},
     "Cloth/MaidOutfit1": {},
     "Cloth/MaidOutfit2": {
@@ -2718,6 +2765,7 @@
     "Decals/VelvetBunny": {},
     "Decals/LMF": {},
     "Decals/BFPin": {},
+    "Decals/PWO": {},
     "Decals/DisciplineCorner": {},
     "Decals/CTSimplified": {},
     "Decals/TheOddRoom": {},
@@ -2780,6 +2828,8 @@
     "ClothAccessory/Epaulet": {},
     "ClothAccessory/ForeheadJewelry": {},
     "ClothAccessory/TriskelionNecklace": {},
+    "ClothAccessory/EyeGlow": {},
+    "ClothAccessory/ButterflyTattoo": {},
     "Necklace/InitialLocket": {},
     "Necklace/PhoenixNecklace": {},
     "Necklace/Necklace1": {},
@@ -2787,6 +2837,7 @@
     "Necklace/Necklace3": {},
     "Necklace/Necklace4": {},
     "Necklace/NecklaceLock": {},
+    "Necklace/HeartRingGag": {},
     "Necklace/NecklaceKey": {},
     "Necklace/IDCard": {},
     "Necklace/BlackHeart": {},
@@ -2796,6 +2847,7 @@
     "Necklace/Bandana": {},
     "Necklace/FlowerGarland": {},
     "Necklace/NecklaceRope": {},
+    "Necklace/HeartGag": {},
     "Necklace/ChokerTattoo": {},
     "Necklace/CatsuitCollar": {},
     "Necklace/NecklaceButterfly": {},
@@ -2806,6 +2858,7 @@
     "Necklace/RuffledCollar": {},
     "Necklace/BodyChainNecklace": {},
     "Necklace/BeadNecklace": {},
+    "Necklace/ButterflyGag": {},
     "Necklace/EldritchNecklace": {},
     "Necklace/PlantNecklace": {},
     "Necklace/NecklaceRoseBallGag": {},
@@ -2937,6 +2990,20 @@
     "SuitLower/LongFishnets": {},
     "SuitLower/RippedPantyhose": {},
     "SuitLower/YogaPants": {},
+    "ClothLower/RavenWrapSkirt": {
+      "Expose": [
+        "ItemVulva",
+        "ItemVulvaPiercings",
+        "ItemButt"
+      ]
+    },
+    "ClothLower/ButtonWaistPleatedSkirt": {
+      "Expose": [
+        "ItemVulva",
+        "ItemVulvaPiercings",
+        "ItemButt"
+      ]
+    },
     "ClothLower/Skirt1": {
       "Expose": [
         "ItemVulva",
@@ -3524,6 +3591,7 @@
     "Bra/Plugsuit": {},
     "Bra/TransparentBunnyGirl": {},
     "Bra/LatexBodysuit": {},
+    "Bra/ButterflyTattoo": {},
     "Corset/Corset1": {},
     "Corset/Corset2": {},
     "Corset/Corset3": {},
@@ -3816,6 +3884,7 @@
     "Garters/XLegStraps": {},
     "Garters/LaceLegStrap": {},
     "Garters/SocksBow": {},
+    "Shoes/NordicGoddessBoots": {},
     "Shoes/Shoes1": {},
     "Shoes/Shoes2": {},
     "Shoes/Shoes4": {},
@@ -3932,6 +4001,7 @@
     "Hat/MaidLatexHairband": {},
     "Hat/AnimeGirlTiara": {},
     "Hat/VintageHat": {},
+    "Hat/MothAntenna": {},
     "Hat/GIBeret": {},
     "Hat/CheapHelmet": {},
     "Hat/FlatCap": {},
@@ -3939,9 +4009,12 @@
     "Hat/FeatheredHeadpiece": {},
     "Hat/WitchHat": {},
     "Hat/FrogHat": {},
+    "Hat/Sallet": {},
+    "Hat/PropellerHat": {},
     "HairAccessory3/Ribbons1": {},
     "HairAccessory3/Ribbons2": {},
     "HairAccessory3/Ribbons3": {},
+    "HairAccessory3/MothAntenna": {},
     "HairAccessory3/Ribbons4": {},
     "HairAccessory3/GiantBow1": {},
     "HairAccessory3/HairFlower1": {},
@@ -4009,6 +4082,7 @@
     "HairAccessory1/AquaticEars": {},
     "HairAccessory1/CustomizableFluffyEars1": {},
     "HairAccessory1/CustomizableFluffyEars2": {},
+    "HairAccessory1/MothAntenna": {},
     "HairAccessory1/CustomizableFluffyEars3": {},
     "HairAccessory1/CustomizableCatEars": {},
     "HairAccessory1/CustomizableElfEars": {},
@@ -4019,7 +4093,9 @@
     "HairAccessory1/DaggerRibbon": {},
     "HairAccessory1/TongqianHairpin": {},
     "HairAccessory1/ForeheadJewelry": {},
+    "HairAccessory1/SeasonPins": {},
     "HairAccessory2/Ears1": {},
+    "HairAccessory2/MothAntenna": {},
     "HairAccessory2/Ears2": {},
     "HairAccessory2/PonyEars1": {},
     "HairAccessory2/BunnyEars1": {},
@@ -4088,6 +4164,7 @@
     "Gloves/OperaGloves": {},
     "Gloves/AnimeGirlGloves": {},
     "Gloves/CheerleaderPomPoms": {},
+    "Gloves/PuppeteerStrings": {},
     "HandAccessoryLeft/Claws": {
       "AllowActivity": [
         "Scratch"
@@ -4100,6 +4177,7 @@
     },
     "HandAccessoryLeft/CatsuitGloves": {},
     "HandAccessoryLeft/Rings": {},
+    "HandAccessoryLeft/PuppeteerStrings": {},
     "HandAccessoryRight/Claws": {
       "AllowActivity": [
         "Scratch"
@@ -4112,6 +4190,8 @@
     },
     "HandAccessoryRight/CatsuitGloves": {},
     "HandAccessoryRight/Rings": {},
+    "HandAccessoryRight/PuppeteerStrings": {},
+    "Bracelet/RavenArmOrnaments": {},
     "Bracelet/BowBand": {},
     "Bracelet/KinkBracelet": {},
     "Bracelet/LesBand": {},
@@ -4121,6 +4201,7 @@
     "Bracelet/LaceBands": {},
     "Bracelet/WristWatch": {},
     "Bracelet/MaidBracelet": {},
+    "Bracelet/PuppeteerStrings": {},
     "Glasses/Glasses1": {},
     "Glasses/Glasses2": {},
     "Glasses/Glasses3": {},
@@ -4144,6 +4225,7 @@
     "Glasses/Monocle": {},
     "Glasses/HalfRimGlasses": {},
     "Glasses/FaceCrests": {},
+    "Glasses/EyeGlow": {},
     "Jewelry/JewelrySet": {},
     "Jewelry/AnkletA": {},
     "Jewelry/TriskelionNecklace": {},
@@ -4188,6 +4270,8 @@
     "Mask/KirugumiMask": {},
     "Mask/ForeheadJewelry": {},
     "Mask/FeatheredHeadpiece": {},
+    "Mask/Sallet": {},
+    "Mask/EyeGlow": {},
     "TailStraps/TailStrap": {},
     "TailStraps/HorseTailStrap": {},
     "TailStraps/HorseTailStrap1": {},
@@ -4223,6 +4307,7 @@
     "TailStraps/KitsuneTailStraps": {},
     "TailStraps/SkunkTail": {},
     "TailStraps/LargeBushyTail": {},
+    "TailStraps/CableTail": {},
     "Wings/SuccubusFeather": {},
     "Wings/SuccubusWings": {},
     "Wings/AngelFeather": {},
@@ -4240,6 +4325,7 @@
     "Wings/BotEnergyWings": {},
     "Wings/SeraphWings": {},
     "Wings/Spider": {},
+    "Wings/MothWings": {},
     "BodyMarkings/WombTattoos": {},
     "BodyMarkings/BabyPowderDust": {},
     "BodyMarkings/BodyWritings": {},
@@ -4249,12 +4335,15 @@
     "BodyMarkings/FaceCrests": {},
     "BodyMarkings/NavelBar1": {},
     "BodyMarkings/LowerBodyScars": {},
+    "BodyMarkings/ButterflyTattoo": {},
     "FaceMarkings/FaceWritings": {},
     "FaceMarkings/FaceScars": {},
     "FaceMarkings/Splatters": {},
     "FaceMarkings/FacePaint": {},
     "FaceMarkings/AnimalNoses": {},
     "FaceMarkings/FaceCrests": {},
+    "FaceMarkings/EyeGlow": {},
+    "FaceMarkings/FacePaints": {},
     "Height/H0950": {},
     "Height/H0960": {},
     "Height/H0970": {},
@@ -4281,38 +4370,68 @@
     "BodyLower/XLarge": {},
     "HairFront/HairFront1": {},
     "HairFront/HairFront1b": {},
+    "HairFront/HairFront1c": {},
+    "HairFront/HairFront1d": {},
     "HairFront/HairFront2": {},
     "HairFront/HairFront2b": {},
+    "HairFront/HairFront2c": {},
+    "HairFront/HairFront2d": {},
     "HairFront/HairFront3": {},
     "HairFront/HairFront3b": {},
+    "HairFront/HairFront3c": {},
+    "HairFront/HairFront3d": {},
     "HairFront/HairFront4": {},
     "HairFront/HairFront4b": {},
+    "HairFront/HairFront4c": {},
+    "HairFront/HairFront4d": {},
     "HairFront/HairFront5": {},
     "HairFront/HairFront5b": {},
+    "HairFront/HairFront5c": {},
+    "HairFront/HairFront5d": {},
     "HairFront/HairFront6": {},
     "HairFront/HairFront6b": {},
+    "HairFront/HairFront6c": {},
+    "HairFront/HairFront6d": {},
     "HairFront/HairFront7": {},
     "HairFront/HairFront7b": {},
+    "HairFront/HairFront7c": {},
+    "HairFront/HairFront7d": {},
     "HairFront/HairFront8": {},
     "HairFront/HairFront8b": {},
+    "HairFront/HairFront8c": {},
+    "HairFront/HairFront8d": {},
     "HairFront/HairFront9": {},
     "HairFront/HairFront9b": {},
+    "HairFront/HairFront9c": {},
+    "HairFront/HairFront9d": {},
     "HairFront/HairFront10": {},
     "HairFront/HairFront10b": {},
+    "HairFront/HairFront10c": {},
+    "HairFront/HairFront10d": {},
     "HairFront/HairFront11": {},
     "HairFront/HairFront11b": {},
     "HairFront/HairFront12": {},
     "HairFront/HairFront12b": {},
+    "HairFront/HairFront12c": {},
+    "HairFront/HairFront12d": {},
     "HairFront/HairFront13": {},
     "HairFront/HairFront13b": {},
     "HairFront/HairFront14": {},
     "HairFront/HairFront14b": {},
+    "HairFront/HairFront14c": {},
+    "HairFront/HairFront14d": {},
     "HairFront/HairFront15": {},
+    "HairFront/HairFront15b": {},
     "HairFront/HairFront16": {},
+    "HairFront/HairFront16b": {},
     "HairFront/HairFront17": {},
     "HairFront/HairFront17b": {},
+    "HairFront/HairFront17c": {},
+    "HairFront/HairFront17d": {},
     "HairFront/HairFront18": {},
+    "HairFront/HairFront18b": {},
     "HairFront/HairFront19": {},
+    "HairFront/HairFront19b": {},
     "HairFront/HairFront20": {},
     "HairFront/HairFront21": {},
     "HairFront/HairFront22": {},
@@ -4328,8 +4447,11 @@
     "HairFront/HairFront29": {},
     "HairFront/HairFront29b": {},
     "HairFront/HairFront30": {},
+    "HairFront/HairFront30b": {},
     "HairFront/HairFront31": {},
+    "HairFront/HairFront31b": {},
     "HairFront/HairFront32": {},
+    "HairFront/HairFront32b": {},
     "HairFront/HairFront33": {},
     "HairFront/HairFront33b": {},
     "HairFront/HairFront34": {},
@@ -4345,6 +4467,8 @@
     "HairFront/HairFront40b": {},
     "HairFront/HairFront41": {},
     "HairFront/HairFront41b": {},
+    "HairFront/HairFront41c": {},
+    "HairFront/HairFront41d": {},
     "HairFront/HairFront42": {},
     "HairFront/HairFront42b": {},
     "HairFront/HairFront43": {},
@@ -4368,10 +4492,12 @@
     "HairFront/HairFront53": {},
     "HairFront/HairFront54": {},
     "HairFront/HairFront55": {},
+    "HairFront/HairFront55b": {},
     "HairFront/HairFront56": {},
     "HairFront/HairFront56b": {},
     "HairFront/HairFront57": {},
     "HairFront/HairFront58": {},
+    "HairFront/HairFront58b": {},
     "HairFront/HairFront59": {},
     "HairFront/HairFront60": {},
     "HairFront/HairFront61": {},
@@ -4394,6 +4520,8 @@
     "HairFront/HairFront75": {},
     "HairFront/HairFront76a": {},
     "HairFront/HairFront76b": {},
+    "HairFront/EmberSweep": {},
+    "HairFront/BraidedVikingRealistic": {},
     "HairBack/HairNone": {},
     "HairBack/HairBack1": {},
     "HairBack/HairBack1b": {},
@@ -4514,6 +4642,9 @@
     "HairBack/HairBack86": {},
     "HairBack/HairBack86b": {},
     "HairBack/HairBack87": {},
+    "HairBack/EmberSweep": {},
+    "HairBack/BraidedVikingRealistic": {},
+    "FacialHair/StubbleBeard": {},
     "FacialHair/Goatee": {},
     "FacialHair/BigBeard": {},
     "FacialHair/MediumBeard": {},
@@ -4579,6 +4710,7 @@
     "EyeShadow/UndershadowedSolid": {},
     "EyeShadow/Wings": {},
     "EyeShadow/Running": {},
+    "EyeShadow/EyeGlow": {},
     "Mouth/Regular": {},
     "Mouth/Discreet": {},
     "Mouth/Full": {},
@@ -4703,10 +4835,6 @@
         "BlockWardrobe",
         "MapImmobile"
       ],
-      "AllowActivityOn": [
-        "ItemLegs",
-        "ItemBoots"
-      ],
       "SetPose": [
         "Spread"
       ]
@@ -4743,9 +4871,6 @@
         "Freeze",
         "BlockWardrobe"
       ],
-      "AllowActivityOn": [
-        "ItemLegs"
-      ],
       "SetPose": [
         "BaseLower"
       ]
@@ -4754,9 +4879,6 @@
       "Effect": [
         "Freeze",
         "BlockWardrobe"
-      ],
-      "AllowActivityOn": [
-        "ItemLegs"
       ],
       "SetPose": [
         "BaseLower"
@@ -5495,6 +5617,11 @@
         "ItemVulvaPiercings"
       ]
     },
+    "ItemVulva/HeartChastityCage": {
+      "Effect": [
+        "Chaste"
+      ]
+    },
     "ItemVulva/LatexNulge": {
       "Effect": [
         "Chaste",
@@ -5748,6 +5875,12 @@
     "ItemButt/ShockPlug": {
       "Effect": [
         "IsPlugged"
+      ]
+    },
+    "ItemButt/RotatingAnalBeads": {
+      "Effect": [
+        "IsPlugged",
+        "UseRemote"
       ]
     },
     "ItemButt/Cowtail": {
@@ -6873,8 +7006,6 @@
       ],
       "AllowActivityOn": [
         "ItemPelvis",
-        "ItemTorso",
-        "ItemTorso2",
         "ItemBreast",
         "ItemHands",
         "ItemHandheld"
@@ -8166,6 +8297,7 @@
         "PowderItem"
       ]
     },
+    "ItemHandheld/ButterflyGag": {},
     "ItemHandheld/Wipes": {
       "AllowActivity": [
         "RubItem",
@@ -8394,6 +8526,7 @@
         "RubItem"
       ]
     },
+    "ItemHandheld/HeartRingGag": {},
     "ItemHandheld/FoxPlush": {
       "AllowActivity": [
         "SpankItem",
@@ -8459,6 +8592,7 @@
       ]
     },
     "ItemHandheld/ElectricGuitar": {},
+    "ItemHandheld/HeartGag": {},
     "ItemHandheld/Laptop": {},
     "ItemHandheld/R18Baton": {},
     "ItemHandheld/CandyCane": {
@@ -8556,6 +8690,7 @@
     },
     "ItemNeck/HeartCollar": {},
     "ItemNeck/LeatherCorsetCollar": {},
+    "ItemNeck/ButterflyGag": {},
     "ItemNeck/LatexPostureCollar": {
       "Effect": [
         "FixedHead",
@@ -8607,6 +8742,7 @@
         "FixedHead"
       ]
     },
+    "ItemNeck/HeartRingGag": {},
     "ItemNeck/LatexRingCollar": {},
     "ItemNeck/SpikedChoker": {},
     "ItemNeck/PaddedBeltCollar": {},
@@ -8618,6 +8754,7 @@
     "ItemNeck/SSpikedCollar": {},
     "ItemNeck/RibbonCollar": {},
     "ItemNeck/RestrictCollar": {},
+    "ItemNeck/HeartGag": {},
     "ItemNeck/PaddedChoker": {},
     "ItemNeckAccessories/CustomCollarTag": {},
     "ItemNeckAccessories/ElectronicTag": {},
@@ -8768,6 +8905,12 @@
       ],
       "AllowActivity": [
         "ChewItem"
+      ]
+    },
+    "ItemMouth/HeartRingGag": {
+      "Effect": [
+        "BlockMouth",
+        "OpenMouth"
       ]
     },
     "ItemMouth/HarnessBallGag": {
@@ -9423,6 +9566,11 @@
         "ChewItem"
       ]
     },
+    "ItemMouth/HeartGag": {
+      "Effect": [
+        "BlockMouth"
+      ]
+    },
     "ItemMouth/Slime": {
       "Effect": [
         "BlockMouth",
@@ -9471,6 +9619,11 @@
       ]
     },
     "ItemMouth/PaddedFaceMask": {
+      "Effect": [
+        "BlockMouth"
+      ]
+    },
+    "ItemMouth/ButterflyGag": {
       "Effect": [
         "BlockMouth"
       ]
@@ -10231,6 +10384,15 @@
         "ChewItem"
       ]
     },
+    "ItemMouth2/HeartRingGag": {
+      "Effect": [
+        "BlockMouth",
+        "OpenMouth"
+      ],
+      "Block": [
+        "ItemMouth"
+      ]
+    },
     "ItemMouth2/Slime": {
       "Effect": [
         "BlockMouth",
@@ -10606,6 +10768,14 @@
         "ItemMouth"
       ]
     },
+    "ItemMouth2/ButterflyGag": {
+      "Effect": [
+        "BlockMouth"
+      ],
+      "Block": [
+        "ItemMouth"
+      ]
+    },
     "ItemMouth2/PremiumMuzzle": {
       "Effect": [
         "BlockMouth"
@@ -10656,6 +10826,14 @@
       ],
       "AllowActivity": [
         "ChewItem"
+      ]
+    },
+    "ItemMouth2/HeartGag": {
+      "Effect": [
+        "BlockMouth"
+      ],
+      "Block": [
+        "ItemMouth"
       ]
     },
     "ItemMouth2/AsylumMuzzle": {
@@ -11402,6 +11580,15 @@
         "ChewItem"
       ]
     },
+    "ItemMouth3/HeartGag": {
+      "Effect": [
+        "BlockMouth"
+      ],
+      "Block": [
+        "ItemMouth",
+        "ItemMouth2"
+      ]
+    },
     "ItemMouth3/ModularGag": {
       "Block": [
         "ItemMouth",
@@ -11648,6 +11835,15 @@
         "ChewItem"
       ]
     },
+    "ItemMouth3/ButterflyGag": {
+      "Effect": [
+        "BlockMouth"
+      ],
+      "Block": [
+        "ItemMouth",
+        "ItemMouth2"
+      ]
+    },
     "ItemMouth3/HookGagMask": {
       "Effect": [
         "GagEasy",
@@ -11864,6 +12060,16 @@
       ],
       "AllowActivity": [
         "ChewItem"
+      ]
+    },
+    "ItemMouth3/HeartRingGag": {
+      "Effect": [
+        "BlockMouth",
+        "OpenMouth"
+      ],
+      "Block": [
+        "ItemMouth",
+        "ItemMouth2"
       ]
     },
     "ItemMouth3/BallGag2": {
@@ -12106,6 +12312,7 @@
         "ChewItem"
       ]
     },
+    "ItemHead/CT50Mask": {},
     "ItemNose/ClownNose": {},
     "ItemNose/NoseHook": {},
     "ItemNose/PigNose": {},
@@ -12746,6 +12953,13 @@
         "ChewItem"
       ]
     },
+    "ItemHood/CT50Mask": {
+      "Block": [
+        "ItemHead",
+        "ItemNose",
+        "ItemEars"
+      ]
+    },
     "ItemEars/LightDutyEarPlugs": {
       "Effect": [
         "DeafLight"
@@ -12872,7 +13086,8 @@
       "Effect": [
         "BlockWardrobe",
         "Enclose",
-        "Freeze"
+        "Freeze",
+        "GagLight"
       ],
       "Block": [
         "ItemAddon"
@@ -12947,6 +13162,7 @@
     "ItemDevices/BirdCage": {
       "Effect": [
         "BlockWardrobe",
+        "OneWayEnclose",
         "Freeze"
       ],
       "Block": [
@@ -13127,7 +13343,8 @@
     "ItemDevices/PersonalCage": {
       "Effect": [
         "Freeze",
-        "MapImmobile"
+        "MapImmobile",
+        "OneWayEnclose"
       ],
       "Block": [
         "ItemAddon"
@@ -13144,7 +13361,8 @@
     "ItemDevices/LeatherCage": {
       "Effect": [
         "Freeze",
-        "MapImmobile"
+        "MapImmobile",
+        "OneWayEnclose"
       ],
       "Block": [
         "ItemAddon"
@@ -13202,7 +13420,6 @@
         "ItemVulva"
       ],
       "AllowActivityOn": [
-        "ItemBoots",
         "ItemPelvis"
       ],
       "SetPose": [
@@ -13741,9 +13958,8 @@
         "ItemVulvaPiercings"
       ],
       "AllowActivityOn": [
-        "ItemFeet",
-        "ItemLegs",
-        "ItemBoots"
+        "ItemVulvaPiercings",
+        "ItemPelvis"
       ],
       "SetPose": [
         "BaseLower"

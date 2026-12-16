@@ -32,7 +32,7 @@ export function appearanceState(character: CharacterSummary) {
     }
   }
   // Clothing access uses Property before Asset (InventoryGetItemProperty), unlike activity Block.
-  const property = (item: typeof items[number], key: "Block" | "Expose" | "AllowActivity" | "SetPose" | "AllowActivePose") => {
+  const property = (item: typeof items[number], key: "Effect" | "Block" | "Expose" | "AllowActivity" | "SetPose" | "AllowActivePose") => {
     const value = item.property?.[key] ?? item.rule?.[key];
     if (value !== undefined) return Array.isArray(value) ? strings(value) : null;
     return item.rule && !item.rule.unknown ? [] : null;
@@ -58,7 +58,15 @@ export function appearanceState(character: CharacterSummary) {
     }
     return true;
   };
-  const activityItems = (activity: string) => items.filter(item => property(item, "AllowActivity")?.includes(activity)
+  // CharacterItemsForActivity：除 AllowActivity 外，GagItem 與 MouthBlockedItem 依物品 Effect 判定
+  // （R135 起 GagKiss／GaggedKiss 改用 MouthBlockedItem，Effect 含 BlockMouth 即可）。
+  const gagEffect = /^Gag(?:VeryLight|Light|Easy|Normal|Medium|Heavy|VeryHeavy|Total[234]?)$/;
+  const effectAllows = (item: typeof items[number], activity: string) => {
+    if (activity === "GagItem") return !!property(item, "Effect")?.some(effect => gagEffect.test(effect));
+    if (activity === "MouthBlockedItem") return !!property(item, "Effect")?.includes("BlockMouth");
+    return false;
+  };
+  const activityItems = (activity: string) => items.filter(item => (property(item, "AllowActivity")?.includes(activity) || effectAllows(item, activity))
     && !(item.name === "Penis" && effects.has("Chaste"))
     && !item.rule?.Effect?.includes("UseRemote") && !item.property?.Effect?.includes("UseRemote"));
   const hasItem = (group: string, names?: string[]) => items.some(item => item.group === group && (!names || names.includes(item.name)));

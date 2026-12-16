@@ -171,6 +171,9 @@ function extractItemProperties(source, poses, groupDefinitions, warnings) {
     const ret = { kind: c.Archetype, baseline: props(c.BaselineProperty) };
     let unresolvedModule = false;
     const moduleList = c.Modules?.flatMap(m => {
+      // R135 的 ItemHandheld/Laptop 以 `...LaptopStickerSlots.map(...)` 動態產生 modules；
+      // 靜態解析得到 undefined 或缺 Key／Options 的項目時不可讓抽取器崩潰，改標為 unknown。
+      if (!m || (!m.reference && (typeof m.Key !== 'string' || !Array.isArray(m.Options)))) { unresolvedModule = true; return []; }
       if (!m?.reference) return [m];
       const module = modules.get(m.reference);
       if (module) return [module];

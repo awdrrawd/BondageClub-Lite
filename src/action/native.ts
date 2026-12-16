@@ -121,6 +121,8 @@ export function createActivityContext(actor: CharacterSummary, target: Character
       case "UseMouth": allowed = !a.effects.has("BlockMouth") && !gagged; break;
       case "UseTongue": allowed = !a.effects.has("BlockMouth"); break;
       case "TargetMouthBlocked": allowed = b.effects.has("BlockMouth"); break;
+      // R135 GaggedKiss：以 IsMouthBlocked（BlockMouth 效果）取代 IsGagged。
+      case "MouthBlocked": allowed = a.effects.has("BlockMouth"); break;
       case "IsGagged": allowed = gagged; break;
       case "TargetKneeling": allowed = kneels(b); break;
       case "UseHands": allowed = hands && !a.effects.has("MergedFingers"); break;
@@ -151,18 +153,18 @@ export function createActivityContext(actor: CharacterSummary, target: Character
       case "CanCustomFlick": allowed = group === "ItemBoots" ? b.naked(group) : ["ItemVulva", "ItemVulvaPiercings"].includes(group) ? b.crotchAccessible() && !b.effects.has("Chaste") : true; break;
       case "CanGrindWithPussy": allowed = group === "ItemVulva" && b.hasItem("Pussy", ["Penis"]) ? !a.effects.has("FillVulva") : kneels(b) || ["Hogtied", "AllFours"].includes(b.pose.BodyFull); break;
       case "SourceAssEmpty": allowed = a.exposed("ItemButt") && !(a.effects.has("IsPlugged") || (a.effects.has("ButtChaste") && !a.blocked("ItemButt", true))); break;
-      case "Sisters": case "Brothers": case "SiblingsWithDifferentGender": {
-        const owner = actor.Ownership, other = target.Ownership;
-        const siblings = typeof owner?.MemberNumber === "number" && owner.MemberNumber > 0 && owner.MemberNumber === other?.MemberNumber;
-        const first = a.hasItem("Pussy", ["Penis"]), second = b.hasItem("Pussy", ["Penis"]);
-        allowed = siblings && (pre === "Sisters" ? !first && !second : pre === "Brothers" ? first && second : first !== second); break;
-      }
-      // R134 SiblingsHug：BC 以 Pronouns 裝備判定（沒有裝備時是 SheHer），任一方的代名詞不是 SheHer／HeHim 即成立。
-      case "SiblingsNeutral": {
+      // R135：Sisters／Brothers／SiblingsWithDifferentGender 與 SiblingsNeutral 一致，皆以 GetPronouns（Pronouns 裝備，
+      // 沒有裝備時為 SheHer）判定，不再看 Penis 道具。IsSiblingOfCharacter：雙方有相同的 OwnerNumber。
+      case "Sisters": case "Brothers": case "SiblingsWithDifferentGender": case "SiblingsNeutral": {
         const owner = actor.Ownership, other = target.Ownership;
         const siblings = typeof owner?.MemberNumber === "number" && owner.MemberNumber > 0 && owner.MemberNumber === other?.MemberNumber;
         const pronouns = (state: ReturnType<typeof appearanceState>) => state.item("Pronouns")?.name ?? "SheHer";
-        allowed = siblings && [a, b].some(state => !["SheHer", "HeHim"].includes(pronouns(state))); break;
+        const [first, second] = [pronouns(a), pronouns(b)];
+        allowed = siblings && (pre === "Sisters" ? first === "SheHer" && second === "SheHer"
+          : pre === "Brothers" ? first === "HeHim" && second === "HeHim"
+          : pre === "SiblingsWithDifferentGender" ? [first, second].includes("SheHer") && [first, second].includes("HeHim")
+          : [first, second].some(value => !["SheHer", "HeHim"].includes(value)));
+        break;
       }
       case "Collared": allowed = b.groups.has("ItemNeck"); break;
       case "Luzi_HasPawMittens": allowed = a.hasItem("ItemHands", ["PawMittens", "ElbowLengthMittens"]); break;

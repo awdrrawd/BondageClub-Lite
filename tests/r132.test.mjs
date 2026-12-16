@@ -60,11 +60,14 @@ test('R132 invalid variants preserve explicit restrictions without invalidating 
 });
 
 test('R132 safeword resets restrictive minimized collars but preserves decorative variants and crafts', () => {
-  const collar = { Group: 'ItemNeck', Name: 'SlaveCollar', Property: { TypeRecord: { noarch: 12 } }, Craft: { Name: 'custom', Effects: { Painful: 1 } } };
+  const collar = { Group: 'ItemNeck', Name: 'SlaveCollar', Property: { TypeRecord: { noarch: 14 } }, Craft: { Name: 'custom', Effects: { Painful: 1 } } };
   const released = releaseAppearance([collar], true)[0];
   assert.deepEqual(released.Property, { TypeRecord: { noarch: 0 } });
   assert.deepEqual(released.Craft, collar.Craft);
-  assert.equal(collar.Property.TypeRecord.noarch, 12);
+  assert.equal(collar.Property.TypeRecord.noarch, 14);
+  // R135：LeatherCorsetCollar(12) 不再帶 GagNormal，只剩 Block；CharacterReleaseTotal 只看 Effect，故保留。
+  const corset = { Group: 'ItemNeck', Name: 'SlaveCollar', Property: { TypeRecord: { noarch: 12 } } };
+  assert.deepEqual(releaseAppearance([corset], true), [corset]);
   collar.Property.TypeRecord.noarch = 3;
   assert.deepEqual(releaseAppearance([collar], true), [collar]);
 });
