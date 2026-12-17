@@ -34,5 +34,13 @@
 
 以下是比對 R134 原始碼時發現、並非這次資料更新引入的既有差異，尚未驗證實際影響，也沒有改動判定行為：
 
-- `Sisters`、`Brothers`、`SiblingsWithDifferentGender` 在 `native.ts` 以 Penis 道具判斷性別；BC 的 `ActivityCheckPrerequisite` 則以 `Pronouns` 裝備（無裝備時為 SheHer）判斷。R134 新增的 `SiblingsNeutral` 依 BC 原始碼使用 `Pronouns`，因此與前三者的判定依據不同。
+- （R135 已修正）`Sisters`、`Brothers`、`SiblingsWithDifferentGender` 原本以 Penis 道具判斷性別，現與 BC 及 `SiblingsNeutral` 一致，改以 `Pronouns` 裝備判定（無裝備時為 SheHer）。
 - 前置條件的語意是否與 BC 一致，目前只能由 `scripts/bc-native-baseline.json` 的函式雜湊在 BC 改動後提醒，無法偵測「Lite 一開始就與 BC 不同」的情況。
+
+## R135 相容性調整
+
+- 抽取器：`ItemHandheld/Laptop` 以 `...LaptopStickerSlots.map()` 動態產生 modules，靜態解析不出內容時不再崩潰，該道具標為 `unknown`（走保守路徑）。
+- 前置條件 `MouthBlocked`（`GaggedKiss`）：以 BlockMouth 效果判定，取代 `IsGagged`。
+- `Needs-GagItem`／`Needs-MouthBlockedItem`：與 BC `CharacterItemsForActivity` 一致，除 `AllowActivity` 外，依物品 `Effect`（任一 Gag 等級／BlockMouth）找出工具；`GagKiss`、`GaggedKiss` 改用 `MouthBlockedItem`。
+- `SlaveCollar` 的 LeatherCorsetCollar（noarch 12）不再帶 `GagNormal`，LatexPostureCollar（14）新增 `BlockMouth`；安全詞重置只看 `Effect`，因此 12 號領子現在保留（與 BC `CharacterReleaseTotal` 一致）。
+- `scripts/bc-native-baseline.json` 重新以 R135Beta2 建立。

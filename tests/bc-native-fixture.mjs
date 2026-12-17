@@ -25,7 +25,7 @@ var AssetFemale3DCG = [
   { Group: "Decals", Asset: [${decalAssets.join(', ')}] },
 ];
 `);
-  const stoolModules = sharedModule === 'missing' ? 'InventoryItemDevicesNoSuchModule' : sharedModule === 'unknown' ? 'InventoryItemDevicesBarStoolMysteryModule' : 'InventoryItemDevicesBarStoolDecalModule';
+  const stoolModules = sharedModule === 'spread' ? '...BarStoolStickerSlots.map(slot => ({ Name: `Sticker${slot}`, Key: `s${slot}`, Options: [{}, {}] }))' : sharedModule === 'missing' ? 'InventoryItemDevicesNoSuchModule' : sharedModule === 'unknown' ? 'InventoryItemDevicesBarStoolMysteryModule' : 'InventoryItemDevicesBarStoolDecalModule';
   write(root, `${base}/Female3DCGExtended.js`, `
 var AssetFemale3DCGExtended = {
   ItemArms: { NylonRope: { Archetype: ExtendedArchetype.TYPED, Options: [{ Name: "Loose", Property: {} }, { Name: "Tight", Property: { Block: ${JSON.stringify(ropeBlock)} } }] } },

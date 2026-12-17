@@ -284,3 +284,38 @@ test('SiblingsNeutral follows BC: same owner and either side not SheHer/HeHim, w
   const unowned = person(2, 'TheyThem'); delete unowned.Ownership;
   assert.equal(check(person(1, 'TheyThem'), unowned), 'native.blocked');
 });
+
+test('R135 siblings: Sisters/Brothers/SiblingsWithDifferentGender follow Pronouns, not Penis', () => {
+  const person = (id, pronoun, ...items) => ({ MemberNumber: id, Name: 'T', AssetFamily: 'Female3DCG', Ownership: { MemberNumber: 99, Stage: 0 },
+    Appearance: [{ Group: 'BodyUpper', Name: definitions.bodies.BodyUpper[0] }, ...(pronoun ? [{ Group: 'Pronouns', Name: pronoun }] : []), ...items] });
+  const check = (pre, a, b) => activityInventoryReason(a, b, 'ItemArms', [pre]);
+  const penis = { Group: 'Pussy', Name: 'Penis' };
+  assert.equal(check('Sisters', person(1), person(2, 'SheHer')), null, '沒有 Pronouns 裝備時視為 SheHer');
+  assert.equal(check('Sisters', person(1, null, penis), person(2)), null, 'Penis 不再影響 Sisters');
+  assert.equal(check('Sisters', person(1, 'HeHim'), person(2)), 'native.blocked');
+  assert.equal(check('Brothers', person(1, 'HeHim'), person(2, 'HeHim')), null);
+  assert.equal(check('Brothers', person(1, null, penis), person(2, null, penis)), 'native.blocked', '只有 Penis 不算 HeHim');
+  assert.equal(check('SiblingsWithDifferentGender', person(1), person(2, 'HeHim')), null);
+  assert.equal(check('SiblingsWithDifferentGender', person(1, 'HeHim'), person(2, 'HeHim')), 'native.blocked');
+  assert.equal(check('SiblingsWithDifferentGender', person(1, 'TheyThem'), person(2, 'HeHim')), 'native.blocked');
+});
+
+test('R135 GaggedKiss/GagKiss use MouthBlocked and MouthBlockedItem (BlockMouth effect)', () => {
+  const act = definitions.activities.find(a => a.name === 'GaggedKiss');
+  assert.ok(act.prerequisites.includes('MouthBlocked') && act.prerequisites.includes('Needs-MouthBlockedItem'));
+  assert.ok(definitions.activities.find(a => a.name === 'GagKiss').prerequisites.includes('TargetNeeds-MouthBlockedItem'));
+  const person = (id, ...items) => ({ MemberNumber: id, Name: 'T', AssetFamily: 'Female3DCG', Appearance: [{ Group: 'BodyUpper', Name: definitions.bodies.BodyUpper[0] }, ...items] });
+  const blocked = { Group: 'ItemNeck', Name: 'SlaveCollar', Property: { TypeRecord: { noarch: 14 } } }; // LatexPostureCollar：含 BlockMouth
+  const check = (a, b, pre) => activityInventoryReason(a, b, 'ItemArms', pre);
+  assert.equal(check(person(1, blocked), person(2), ['MouthBlocked']), null);
+  assert.equal(check(person(1), person(2), ['MouthBlocked']), 'native.blocked');
+  assert.equal(check(person(1, blocked), person(2), ['Needs-MouthBlockedItem']), null, '依 BlockMouth 效果找得到道具');
+  assert.equal(check(person(1), person(2), ['Needs-MouthBlockedItem']), 'native.blocked');
+  assert.equal(check(person(1), person(2, blocked), ['TargetNeeds-MouthBlockedItem']), null);
+});
+
+test('extractor tolerates dynamically generated modules (R135 Laptop spread/map) by marking the item unknown', () => {
+  const bc = makeBcSource(join(scratch(), 'bc'), { sharedModule: 'spread' });
+  const { itemProperties } = extractNativeData(bc);
+  assert.equal(itemProperties['ItemDevices/BarStool']?.unknown, true);
+});

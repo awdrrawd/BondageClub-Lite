@@ -202,6 +202,49 @@
       }
     ]
   },
+  "Hat/MothAntenna": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      }
+    ]
+  },
   "Hat/NunHabit": {
     "kind": "typed",
     "baseline": {},
@@ -410,6 +453,65 @@
       }
     ]
   },
+  "Hat/Sallet": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "v",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "c",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "a",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "h",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
   "HandAccessoryLeft/Rings": {
     "kind": "modular",
     "baseline": {},
@@ -488,6 +590,19 @@
             "property": {}
           }
         ]
+      }
+    ]
+  },
+  "HandAccessoryLeft/PuppeteerStrings": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {}
       }
     ]
   },
@@ -580,6 +695,19 @@
             "property": {}
           }
         ]
+      }
+    ]
+  },
+  "HandAccessoryRight/PuppeteerStrings": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {}
       }
     ]
   },
@@ -788,6 +916,40 @@
       {
         "key": "show9_",
         "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
+  "TailStraps/CableTail": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "m",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "t",
+        "options": [
+          {
+            "property": {}
+          },
           {
             "property": {}
           },
@@ -3640,6 +3802,139 @@
       }
     ]
   },
+  "FaceMarkings/EyeGlow": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "l",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "r",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
+  "FaceMarkings/FacePaints": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "a",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "b",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "c",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "d",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "e",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "f",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "g",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "h",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "i",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
   "HairFront/HairFront56": {
     "kind": "typed",
     "baseline": {},
@@ -5272,6 +5567,34 @@
           {
             "property": {}
           },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
+  "ClothAccessory/EyeGlow": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "l",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "r",
+        "options": [
           {
             "property": {}
           },
@@ -8852,11 +9175,16 @@
             "property": {}
           },
           {
-            "property": {}
+            "property": {
+              "Effect": [
+                "BlockMouth"
+              ]
+            }
           },
           {
             "property": {
               "Effect": [
+                "BlockMouth",
                 "GagMedium"
               ]
             }
@@ -8981,9 +9309,7 @@
       },
       {
         "property": {
-          "Effect": [
-            "GagNormal"
-          ],
+          "Effect": [],
           "Block": [
             "ItemMouth",
             "ItemMouth2",
@@ -9003,7 +9329,8 @@
         "property": {
           "Effect": [
             "GagNormal",
-            "FixedHead"
+            "FixedHead",
+            "BlockMouth"
           ],
           "Block": [
             "ItemMouth",
@@ -12320,6 +12647,45 @@
       }
     ]
   },
+  "ItemHood/CT50Mask": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "v",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "l",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "r",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
   "Jewelry/NavelBar1": {
     "kind": "modular",
     "baseline": {},
@@ -14445,12 +14811,15 @@
         "options": [
           {
             "property": {
-              "Effect": []
+              "Effect": [
+                "Egged"
+              ]
             }
           },
           {
             "property": {
               "Effect": [
+                "Egged",
                 "Vibrating"
               ]
             }
@@ -14663,68 +15032,16 @@
       {
         "property": {
           "Effect": [
-            "Block"
-          ],
-          "Block": [
-            "ItemHood",
-            "ItemHead",
-            "ItemEars",
-            "ItemNose",
-            "ItemMouth",
-            "ItemMouth2",
-            "ItemMouth3",
-            "ItemNeck",
-            "ItemNeckAccessories",
-            "ItemNeckRestraints",
-            "ItemMisc",
-            "ItemNipples",
-            "ItemNipplesPiercings",
-            "ItemBreast",
-            "ItemArms",
-            "ItemHands",
-            "ItemTorso",
-            "ItemTorso2",
-            "ItemPelvis",
-            "ItemButt",
-            "ItemVulvaPiercings",
-            "ItemVulva",
-            "ItemLegs",
-            "ItemFeet",
-            "ItemBoots"
+            "Block",
+            "Enclose"
           ]
         }
       },
       {
         "property": {
           "Effect": [
-            "Block"
-          ],
-          "Block": [
-            "ItemHood",
-            "ItemHead",
-            "ItemEars",
-            "ItemNose",
-            "ItemMouth",
-            "ItemMouth2",
-            "ItemMouth3",
-            "ItemNeck",
-            "ItemNeckAccessories",
-            "ItemNeckRestraints",
-            "ItemMisc",
-            "ItemNipples",
-            "ItemNipplesPiercings",
-            "ItemBreast",
-            "ItemArms",
-            "ItemHands",
-            "ItemTorso",
-            "ItemTorso2",
-            "ItemPelvis",
-            "ItemButt",
-            "ItemVulvaPiercings",
-            "ItemVulva",
-            "ItemLegs",
-            "ItemFeet",
-            "ItemBoots"
+            "Block",
+            "Enclose"
           ]
         }
       },
@@ -14734,33 +15051,8 @@
             "DeafHeavy",
             "BlindTotal",
             "GagMedium",
-            "Block"
-          ],
-          "Block": [
-            "ItemHood",
-            "ItemHead",
-            "ItemEars",
-            "ItemNose",
-            "ItemMouth",
-            "ItemMouth2",
-            "ItemMouth3",
-            "ItemNeck",
-            "ItemNeckAccessories",
-            "ItemNeckRestraints",
-            "ItemNipples",
-            "ItemNipplesPiercings",
-            "ItemBreast",
-            "ItemArms",
-            "ItemHands",
-            "ItemTorso",
-            "ItemTorso2",
-            "ItemPelvis",
-            "ItemButt",
-            "ItemVulvaPiercings",
-            "ItemVulva",
-            "ItemLegs",
-            "ItemFeet",
-            "ItemBoots"
+            "Block",
+            "Enclose"
           ]
         }
       }
@@ -15781,6 +16073,9 @@
           },
           {
             "property": {}
+          },
+          {
+            "property": {}
           }
         ]
       }
@@ -15819,11 +16114,24 @@
                 "Freeze"
               ],
               "Block": [
-                "ItemPelvis",
-                "ItemVulva",
-                "ItemVulvaPiercings",
-                "ItemButt",
-                "ItemLegs"
+                "ItemHead",
+                "ItemHood",
+                "ItemEars",
+                "ItemMouth",
+                "ItemMouth2",
+                "ItemMouth3",
+                "ItemNeck",
+                "ItemNose",
+                "ItemNeckAccessories",
+                "ItemNeckRestraints",
+                "ItemBreast",
+                "ItemNipplesPiercings",
+                "ItemNipples",
+                "ItemFeet",
+                "ItemBoots",
+                "ItemArms",
+                "ItemHands",
+                "ItemHandheld"
               ]
             }
           },
@@ -15834,16 +16142,19 @@
                 "Freeze"
               ],
               "Block": [
-                "ItemHead",
-                "ItemHood",
-                "ItemEars",
-                "ItemMouth",
-                "ItemMouth2",
-                "ItemMouth3",
-                "ItemNeck",
-                "ItemNose",
-                "ItemNeckAccessories",
-                "ItemNeckRestraints"
+                "ItemPelvis",
+                "ItemVulva",
+                "ItemVulvaPiercings",
+                "ItemButt",
+                "ItemLegs",
+                "ItemFeet",
+                "ItemBoots",
+                "ItemBreast",
+                "ItemNipplesPiercings",
+                "ItemNipples",
+                "ItemArms",
+                "ItemHands",
+                "ItemHandheld"
               ]
             }
           }
@@ -19216,6 +19527,91 @@
       }
     ]
   },
+  "ItemButt/RotatingAnalBeads": {
+    "kind": "vibrating",
+    "baseline": {},
+    "key": "vibrating",
+    "options": [
+      {
+        "property": {
+          "Effect": [
+            "Egged"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "Egged",
+            "Vibrating"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "Egged",
+            "Vibrating"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "Egged",
+            "Vibrating"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "Egged",
+            "Vibrating"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "Egged"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "Egged",
+            "Vibrating"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "Egged"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "Egged",
+            "Edged"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "Egged",
+            "Vibrating",
+            "Edged"
+          ]
+        }
+      }
+    ]
+  },
   "ItemButt/AnalBeads2": {
     "kind": "typed",
     "baseline": {},
@@ -22404,6 +22800,49 @@
       }
     ]
   },
+  "HairAccessory1/MothAntenna": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      }
+    ]
+  },
   "HairAccessory1/CustomizableCatEars": {
     "kind": "modular",
     "baseline": {},
@@ -23130,6 +23569,46 @@
       }
     ]
   },
+  "HairAccessory1/SeasonPins": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "l",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "r",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
   "HairAccessory2/ElfEars": {
     "kind": "typed",
     "baseline": {},
@@ -23414,6 +23893,49 @@
             "property": {}
           }
         ]
+      }
+    ]
+  },
+  "HairAccessory2/MothAntenna": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
       }
     ]
   },
@@ -24552,6 +25074,49 @@
       }
     ]
   },
+  "HairAccessory3/MothAntenna": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      }
+    ]
+  },
   "HairAccessory3/Halo": {
     "kind": "typed",
     "baseline": {},
@@ -24679,6 +25244,62 @@
         "property": {
           "Effect": [
             "GagEasy"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
+      }
+    ]
+  },
+  "ItemMouth/HeartRingGag": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {
+          "Effect": [
+            "GagLight"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
+      }
+    ]
+  },
+  "ItemMouth/HeartGag": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {
+          "Effect": [
+            "GagLight"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagLight"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
           ]
         }
       },
@@ -25052,6 +25673,44 @@
         "property": {
           "Effect": [
             "BlockMouth",
+            "GagTotal"
+          ]
+        }
+      }
+    ]
+  },
+  "ItemMouth/ButterflyGag": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagEasy"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagHeavy"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
             "GagTotal"
           ]
         }
@@ -26152,9 +26811,6 @@
               "Effect": [
                 "GagHeavy",
                 "BlindNormal"
-              ],
-              "AllowActivityOn": [
-                "ItemHead"
               ]
             }
           },
@@ -26170,9 +26826,6 @@
               "Effect": [
                 "GagTotal",
                 "BlindHeavy"
-              ],
-              "AllowActivityOn": [
-                "ItemHead"
               ]
             }
           }
@@ -26468,6 +27121,44 @@
       },
       {
         "property": {}
+      }
+    ]
+  },
+  "ItemMouth2/ButterflyGag": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagEasy"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagHeavy"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagTotal"
+          ]
+        }
       }
     ]
   },
@@ -27711,6 +28402,27 @@
       }
     ]
   },
+  "ItemMouth2/HeartRingGag": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {
+          "Effect": [
+            "GagLight"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
+      }
+    ]
+  },
   "ItemMouth2/CompGag": {
     "kind": "modular",
     "baseline": {},
@@ -27822,9 +28534,6 @@
               "Effect": [
                 "GagHeavy",
                 "BlindNormal"
-              ],
-              "AllowActivityOn": [
-                "ItemHead"
               ]
             }
           },
@@ -27840,9 +28549,6 @@
               "Effect": [
                 "GagTotal",
                 "BlindHeavy"
-              ],
-              "AllowActivityOn": [
-                "ItemHead"
               ]
             }
           }
@@ -27860,6 +28566,41 @@
       },
       {
         "property": {}
+      }
+    ]
+  },
+  "ItemMouth2/HeartGag": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {
+          "Effect": [
+            "GagLight"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagLight"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
       }
     ]
   },
@@ -28541,6 +29282,44 @@
       }
     ]
   },
+  "ItemMouth3/ButterflyGag": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagEasy"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagHeavy"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagTotal"
+          ]
+        }
+      }
+    ]
+  },
   "ItemMouth3/FuturisticHarnessBallGag": {
     "kind": "modular",
     "baseline": {},
@@ -29127,6 +29906,27 @@
       }
     ]
   },
+  "ItemMouth3/HeartRingGag": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {
+          "Effect": [
+            "GagLight"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
+      }
+    ]
+  },
   "ItemMouth3/MilkBottle": {
     "kind": "typed",
     "baseline": {},
@@ -29246,6 +30046,41 @@
         "property": {
           "Effect": [
             "GagHeavy"
+          ]
+        }
+      }
+    ]
+  },
+  "ItemMouth3/HeartGag": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {
+          "Effect": [
+            "GagLight"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagLight"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
+          ]
+        }
+      },
+      {
+        "property": {
+          "Effect": [
+            "GagNormal"
           ]
         }
       }
@@ -29412,6 +30247,19 @@
             }
           }
         ]
+      }
+    ]
+  },
+  "FacialHair/StubbleBeard": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {}
       }
     ]
   },
@@ -30614,6 +31462,93 @@
                 "ItemEars"
               ]
             }
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
+  "Mask/Sallet": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "v",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "c",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "a",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "h",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
+  "Mask/EyeGlow": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "l",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "r",
+        "options": [
+          {
+            "property": {}
           },
           {
             "property": {}
@@ -32954,12 +33889,30 @@
           },
           {
             "property": {}
+          },
+          {
+            "property": {}
           }
         ]
       },
       {
         "key": "LMF",
         "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
           {
             "property": {}
           },
@@ -32999,6 +33952,68 @@
       },
       {
         "key": "Vagabond",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "Snep",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "DataRoom",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "BellflowerConsortium",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "PonyStables",
         "options": [
           {
             "property": {}
@@ -36945,6 +37960,84 @@
       }
     ]
   },
+  "Glasses/EyeGlow": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "l",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "r",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
+  "Bracelet/RavenArmOrnaments": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "l",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "a",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "r",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "b",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
   "Bracelet/Band1": {
     "kind": "typed",
     "baseline": {},
@@ -37047,6 +38140,19 @@
             "property": {}
           }
         ]
+      }
+    ]
+  },
+  "Bracelet/PuppeteerStrings": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {}
       }
     ]
   },
@@ -37257,6 +38363,19 @@
     ]
   },
   "Gloves/OperaGloves": {
+    "kind": "typed",
+    "baseline": {},
+    "key": "typed",
+    "options": [
+      {
+        "property": {}
+      },
+      {
+        "property": {}
+      }
+    ]
+  },
+  "Gloves/PuppeteerStrings": {
     "kind": "typed",
     "baseline": {},
     "key": "typed",
@@ -38734,6 +39853,45 @@
       }
     ]
   },
+  "ItemHead/CT50Mask": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "v",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "l",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "r",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      }
+    ]
+  },
   "ItemHands/FuturisticMittens": {
     "kind": "typed",
     "baseline": {},
@@ -39278,6 +40436,46 @@
       },
       {
         "property": {}
+      }
+    ]
+  },
+  "Wings/MothWings": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "a",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "b",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
       }
     ]
   },
@@ -40139,12 +41337,30 @@
           },
           {
             "property": {}
+          },
+          {
+            "property": {}
           }
         ]
       },
       {
         "key": "LMF",
         "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
           {
             "property": {}
           },
@@ -40184,6 +41400,68 @@
       },
       {
         "key": "Vagabond",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "Snep",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "DataRoom",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "BellflowerConsortium",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "PonyStables",
         "options": [
           {
             "property": {}
@@ -40315,17 +41593,22 @@
     ]
   },
   "ItemHandheld/Laptop": {
-    "kind": "typed",
+    "kind": "modular",
     "baseline": {},
-    "key": "typed",
-    "options": [
+    "modules": [
       {
-        "property": {}
-      },
-      {
-        "property": {}
+        "key": "typed",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
       }
-    ]
+    ],
+    "unknown": true
   },
   "ItemHandheld/R18Baton": {
     "kind": "typed",
@@ -40451,6 +41734,34 @@
       },
       {
         "property": {}
+      }
+    ]
+  },
+  "EyeShadow/EyeGlow": {
+    "kind": "modular",
+    "baseline": {},
+    "modules": [
+      {
+        "key": "l",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
+      },
+      {
+        "key": "r",
+        "options": [
+          {
+            "property": {}
+          },
+          {
+            "property": {}
+          }
+        ]
       }
     ]
   }
