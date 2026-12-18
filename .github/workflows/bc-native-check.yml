@@ -8,7 +8,7 @@ name: BC native data check
 # 可用 Actions Variables 的 BC_SOURCE_REPO、BC_SOURCE_REF 覆蓋。
 on:
   schedule:
-    - cron: '41 3 * * 1'
+    - cron: '20 22 * * 5' # 週六 06:20 Asia/Taipei，避開整點排程擁擠
   workflow_dispatch:
 permissions:
   contents: read

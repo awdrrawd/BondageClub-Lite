@@ -30,7 +30,7 @@ function extractFemale(source, poses) {
   function walk(node) {
     if (!node || typeof node !== 'object') return;
     if (node.type === 'VariableDeclarator' && node.id.name === 'ActivityFemale3DCG') {
-      for (const a of literal(node.init)) activities.push({ name: a.Name, id: a.ActivityID, target: a.Target, self: a.TargetSelf === true ? a.Target : a.TargetSelf || [], prerequisites: a.Prerequisite || [], special: Boolean(a.MakeSound || a.StimulationAction || a.ActivityExpression || a.Reverse) });
+      for (const a of literal(node.init)) activities.push({ name: a.Name, id: a.ActivityID, target: a.Target, self: a.TargetSelf === true ? a.Target : a.TargetSelf || [], prerequisites: a.Prerequisite || [], special: Boolean(a.MakeSound || a.StimulationAction || a.ActivityExpression || a.Reverse), ...(typeof a.BlockedItemTarget === 'string' ? { blockedItemTarget: a.BlockedItemTarget } : {}) });
     }
     if (node.type === 'VariableDeclarator' && node.id.name === 'PoseFemale3DCG') {
       for (const pose of literal(node.init)) poseCategories[pose.Name] = pose.Category;

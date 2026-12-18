@@ -66,9 +66,62 @@ export function appearanceState(character: CharacterSummary) {
     if (activity === "MouthBlockedItem") return !!property(item, "Effect")?.includes("BlockMouth");
     return false;
   };
-  const activityItems = (activity: string) => items.filter(item => (property(item, "AllowActivity")?.includes(activity) || effectAllows(item, activity))
+  // R135 ActivityGetBlockGraph／ActivityResolveBlockedItemTarget：item-based 活動依 Activity.BlockedItemTarget
+  // （預設 outerStrict）以「遮擋圖」過濾工具道具。邊為 [遮擋者, 被遮擋部位]；Block 取 Asset 與 Property 的聯集，
+  // AllowActivityOn 可抵銷遮擋；Enclose 效果優先於兩者，並遮擋其他所有頂點。
+  type Candidate = typeof items[number];
+  const union = (item: Candidate, key: "Block" | "AllowActivityOn" | "Effect") => [...strings(item.rule?.[key]), ...strings(item.property?.[key])];
+  const blockGraph = (subset: Candidate[], superset: Candidate[]) => {
+    const vertices = subset.map(item => item.group);
+    const edges: (readonly [string, string])[] = [];
+    for (const item of subset) {
+      const blockedGroups = new Set(union(item, "Block"));
+      for (const group of union(item, "AllowActivityOn")) blockedGroups.delete(group);
+      for (const group of blockedGroups) if (vertices.includes(group)) edges.push([item.group, group]);
+    }
+    const enclosing = superset.find(item => union(item, "Effect").includes("Enclose"));
+    if (enclosing) {
+      for (const group of vertices) if (group !== enclosing.group) edges.push([enclosing.group, group]);
+      if (!vertices.includes(enclosing.group)) vertices.push(enclosing.group);
+    }
+    return { vertices, edges };
+  };
+  // DirectedGraph.getHeads／getTails（含 BC #extremiteDFS 遇到已走過的邊即整個回傳的行為，維持一致）。
+  const extremities = (graph: ReturnType<typeof blockGraph>, start: string[] | null, type: "heads" | "tails") => {
+    const candidates = new Set(start ?? graph.vertices);
+    if (start !== null) {
+      const visited = new Set<readonly [string, string]>();
+      const walkFrom = (node: string): void => {
+        for (const edge of graph.edges) {
+          if (visited.has(edge)) return;
+          visited.add(edge);
+          const [superNode, subNode] = edge;
+          const [toNode, fromNode] = type === "tails" ? [subNode, superNode] : [superNode, subNode];
+          if (fromNode === node) { candidates.add(toNode); walkFrom(toNode); }
+        }
+      };
+      for (const node of start) walkFrom(node);
+    }
+    for (const [first, second] of graph.edges) candidates.delete(type === "tails" ? first : second);
+    return candidates;
+  };
+  const resolveBlockedItemTarget = (candidates: Candidate[], mode = "outerStrict") => {
+    const groupsOf = (list: Candidate[]) => list.map(item => item.group);
+    const only = (list: Candidate[], groups: Set<string>) => list.filter(item => groups.has(item.group));
+    switch (mode) {
+      case "all": return candidates;
+      case "inner": return only(candidates, extremities(blockGraph(candidates, items), null, "tails"));
+      case "outer": return only(candidates, extremities(blockGraph(candidates, items), null, "heads"));
+      case "innerFuzzy": return only(items, extremities(blockGraph(items, items), groupsOf(candidates), "tails"));
+      case "outerFuzzy": return only(items, extremities(blockGraph(items, items), groupsOf(candidates), "heads"));
+      case "innerStrict": return only(candidates, extremities(blockGraph(items, items), groupsOf(candidates), "tails"));
+      // BC 對未知值會丟錯；客戶端不能因此中斷整個清單，改用 BC 的預設值。
+      default: return only(candidates, extremities(blockGraph(items, items), groupsOf(candidates), "heads"));
+    }
+  };
+  const activityItems = (activity: string, blockedItemTarget?: string) => resolveBlockedItemTarget(items.filter(item => (property(item, "AllowActivity")?.includes(activity) || effectAllows(item, activity))
     && !(item.name === "Penis" && effects.has("Chaste"))
-    && !item.rule?.Effect?.includes("UseRemote") && !item.property?.Effect?.includes("UseRemote"));
+    && !item.rule?.Effect?.includes("UseRemote") && !item.property?.Effect?.includes("UseRemote")), blockedItemTarget);
   const hasItem = (group: string, names?: string[]) => items.some(item => item.group === group && (!names || names.includes(item.name)));
   // PoseRefresh: active poses take priority only when permitted by every worn item.
   const categories = definitions.poses as Record<string, string>;

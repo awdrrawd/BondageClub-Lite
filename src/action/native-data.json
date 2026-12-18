@@ -23,7 +23,8 @@
         "IsGagged",
         "Needs-GagItem"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "inner"
     },
     {
       "name": "MoanGagTalk",
@@ -36,7 +37,8 @@
         "IsGagged",
         "Needs-GagItem"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "inner"
     },
     {
       "name": "MoanGagWhimper",
@@ -49,7 +51,8 @@
         "IsGagged",
         "Needs-GagItem"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "inner"
     },
     {
       "name": "MoanGagGroan",
@@ -62,7 +65,8 @@
         "IsGagged",
         "Needs-GagItem"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "inner"
     },
     {
       "name": "MoanGagAngry",
@@ -75,7 +79,8 @@
         "IsGagged",
         "Needs-GagItem"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "inner"
     },
     {
       "name": "MoanGagGiggle",
@@ -88,7 +93,8 @@
         "IsGagged",
         "Needs-GagItem"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "inner"
     },
     {
       "name": "GagKiss",
@@ -102,7 +108,8 @@
         "TargetMouthBlocked",
         "TargetNeeds-MouthBlockedItem"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerFuzzy"
     },
     {
       "name": "ChewItem",
@@ -115,7 +122,8 @@
         "Needs-ChewItem",
         "IsGagged"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "inner"
     },
     {
       "name": "SpitOutGag",
@@ -129,7 +137,8 @@
         "TargetMouthBlocked",
         "Needs-SpitItem"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "Nibble",
@@ -282,7 +291,8 @@
         "MouthBlocked",
         "Needs-MouthBlockedItem"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerFuzzy"
     },
     {
       "name": "FrenchKiss",
@@ -912,7 +922,8 @@
         "Needs-ShakeItem",
         "UseHands"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "PowderItem",
@@ -957,7 +968,8 @@
         "Needs-PowderItem",
         "UseHands"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "SpankItem",
@@ -992,7 +1004,8 @@
         "Needs-SpankItem",
         "UseHands"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "TickleItem",
@@ -1036,7 +1049,8 @@
       "prerequisites": [
         "Needs-TickleItem"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "RubItem",
@@ -1081,7 +1095,8 @@
         "Needs-RubItem",
         "UseHands"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "SqueezeItem",
@@ -1096,7 +1111,8 @@
         "Needs-SqueezeItem",
         "UseHands"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "innerStrict"
     },
     {
       "name": "RollItem",
@@ -1133,7 +1149,8 @@
         "Needs-RollItem",
         "UseHands"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "MasturbateItem",
@@ -1164,7 +1181,8 @@
         "UseHands",
         "ZoneAccessible"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "PourItem",
@@ -1195,7 +1213,8 @@
         "Needs-PourItem",
         "UseHands"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "ShockItem",
@@ -1234,7 +1253,8 @@
         "Needs-ShockItem",
         "UseHands"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "Inject",
@@ -1262,7 +1282,8 @@
         "UseHands",
         "Needs-Inject"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "PenetrateSlow",
@@ -1281,7 +1302,8 @@
         "Needs-PenetrateItem",
         "ZoneNaked"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "PenetrateFast",
@@ -1300,7 +1322,8 @@
         "Needs-PenetrateItem",
         "ZoneNaked"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "SipItem",
@@ -1316,7 +1339,8 @@
         "Needs-SipItem",
         "UseHands"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "EatItem",
@@ -1331,7 +1355,8 @@
         "TargetCanUseTongue",
         "Needs-EatItem"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "Scratch",
@@ -1378,7 +1403,8 @@
         "UseHands",
         "Needs-Scratch"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "ThrowItem",
@@ -1401,7 +1427,8 @@
         "UseHands",
         "Needs-ThrowItem"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "CollarGrab",
@@ -1479,7 +1506,8 @@
         "Needs-BrushItem",
         "UseHands"
       ],
-      "special": true
+      "special": true,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "DeepThroat",
@@ -1494,7 +1522,8 @@
         "ZoneNaked",
         "TargetNeeds-PenetrateItem"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     },
     {
       "name": "SuckPenetrateItem",
@@ -1509,7 +1538,8 @@
         "ZoneNaked",
         "TargetNeeds-PenetrateItem"
       ],
-      "special": false
+      "special": false,
+      "blockedItemTarget": "outerStrict"
     }
   ],
   "zones": {

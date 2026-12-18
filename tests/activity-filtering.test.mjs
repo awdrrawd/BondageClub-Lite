@@ -175,3 +175,48 @@ test('shared ownership checks match online trial ownership without requiring ful
   b.Ownership.MemberNumber=100;
   assert.equal(activityInventoryReason(a,b,'ItemArms',['Sisters']),'native.blocked');
 });
+
+test('R135 BlockedItemTarget is extracted from BC and drives tool selection', () => {
+  const target = name => definitions.activities.find(activity => activity.name === name)?.blockedItemTarget;
+  assert.equal(target('SpankItem'), 'outerStrict');
+  assert.equal(target('MoanGag'), 'inner');
+  assert.equal(target('GagKiss'), 'outerFuzzy');
+  assert.equal(target('SqueezeItem'), 'innerStrict');
+  assert.equal(target('Whisper'), undefined);
+});
+
+test('R135 outerStrict drops a tool covered by another worn item but lets AllowActivityOn lift the cover', () => {
+  const a = character(1), b = character(2);
+  const tool = item('ItemHandheld', 'Custom', { AllowActivity: ['SpankItem'] });
+  const names = () => createActivityContext(a, b).assets('SpankItem').filter(candidate => !candidate.reason).map(candidate => candidate.asset.GroupName);
+  a.Appearance = [tool, item('ItemArms', 'Custom', { AllowActivity: ['SpankItem'], Block: ['ItemHandheld'] })];
+  assert.deepEqual(names(), ['ItemArms']);
+  // The default for an activity without BlockedItemTarget is outerStrict as well.
+  assert.deepEqual(createActivityContext(a, b).assets('NoSuchActivity', ['Needs-SpankItem']).map(candidate => candidate.asset.GroupName), ['ItemArms']);
+  a.Appearance = [tool, item('ItemArms', 'Custom', { Block: ['ItemHandheld'], AllowActivityOn: ['ItemHandheld'] })];
+  assert.deepEqual(names(), ['ItemHandheld']);
+  a.Appearance = [tool];
+  assert.deepEqual(names(), ['ItemHandheld']);
+});
+
+test('R135 inner picks the innermost gag even when an outer item blocks it', () => {
+  const a = character(1), b = character(2);
+  a.Appearance = [item('ItemMouth', 'Custom', { Effect: ['GagNormal'] }), item('ItemMouth2', 'Custom', { Effect: ['GagLight'], Block: ['ItemMouth'] })];
+  const groups = () => createActivityContext(a, b).assets('MoanGag').filter(candidate => !candidate.reason).map(candidate => candidate.asset.GroupName);
+  assert.deepEqual(groups(), ['ItemMouth']);
+  assert.equal(createActivityContext(a, b).checkInventory('ItemMouth', ['Needs-GagItem'], 'BC', 'inner'), null);
+  assert.equal(createActivityContext(a, b).checkInventory('ItemMouth', ['Needs-GagItem'], 'BC', 'outerStrict'), null);
+});
+
+test('R135 outerFuzzy expands to the outer item that covers the gag', () => {
+  const a = character(1), b = character(2);
+  a.Appearance = [item('ItemMouth', 'Custom', { Effect: ['GagNormal'], AllowActivity: ['GagItem'] }), item('ItemHead', 'Custom', { Block: ['ItemMouth'] })];
+  const groups = createActivityContext(a, b).assets('GagKiss', ['Needs-GagItem']).map(candidate => candidate.asset.GroupName);
+  assert.ok(groups.includes('ItemHead') && !groups.includes('ItemMouth'), groups.join());
+});
+
+test('R135 Enclose has priority over AllowActivityOn and hides every other tool', () => {
+  const a = character(1);
+  a.Appearance = [item('ItemHandheld', 'Custom', { AllowActivity: ['SpankItem'] }), item('ItemDevices', 'Custom', { Effect: ['Enclose'], AllowActivityOn: ['ItemHandheld'] })];
+  assert.deepEqual(createActivityContext(a, a).assets('SpankItem'), []);
+});
