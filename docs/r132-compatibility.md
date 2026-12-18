@@ -43,4 +43,6 @@
 - 前置條件 `MouthBlocked`（`GaggedKiss`）：以 BlockMouth 效果判定，取代 `IsGagged`。
 - `Needs-GagItem`／`Needs-MouthBlockedItem`：與 BC `CharacterItemsForActivity` 一致，除 `AllowActivity` 外，依物品 `Effect`（任一 Gag 等級／BlockMouth）找出工具；`GagKiss`、`GaggedKiss` 改用 `MouthBlockedItem`。
 - `SlaveCollar` 的 LeatherCorsetCollar（noarch 12）不再帶 `GagNormal`，LatexPostureCollar（14）新增 `BlockMouth`；安全詞重置只看 `Effect`，因此 12 號領子現在保留（與 BC `CharacterReleaseTotal` 一致）。
-- `scripts/bc-native-baseline.json` 重新以 R135Beta2 建立。
+- `BlockedItemTarget`（R135 #7101／#7109）：抽取器把每個活動的 `BlockedItemTarget` 寫入 `native-data.json` 的 `blockedItemTarget`（目前 30 個活動；未指定者為 BC 預設的 `outerStrict`）。`appearance-state.ts` 的 `activityItems()` 移植 `ActivityGetBlockGraph`／`ActivityResolveBlockedItemTarget`：Block 取 Asset 與 Property 聯集、`AllowActivityOn` 可抵銷遮擋、`Enclose` 優先於兩者，並支援 `all`、`inner`、`outer`、`innerFuzzy`、`outerFuzzy`、`innerStrict`、`outerStrict`。`native.ts` 取代原本以施作者遮擋集合粗略排除工具的做法，改由遮擋圖判定；未知值依 BC 預設處理，不中斷清單。
+- 版本標記：`bc-native-baseline.json` 與 `bc-native-meta.json` 已由 R135Beta2 更新為正式 R135（CHANGELOG 2026-12-16）。R135 正式版重新抽取的 `native-data.json` 除 `blockedItemTarget` 外與 Beta2 資料相同，6 個追蹤函式的雜湊沒有變動。
+- 未納入：BC 文字字庫（`src/translations/bc/`）尚未同步到 R135，同步會新增約 186 個英文訊息鍵與 63 個道具名稱，並更新大量中文上游譯文；需連同人工審校（例如 `ja` 的 `ChatOther-ItemBoots-Kick` 少了 `TargetPronounPossessive`）一起處理，應由 `bc-data` 工作流程的資料 PR 進行。

@@ -44,14 +44,16 @@ export function createActivityContext(actor: CharacterSummary, target: Character
   const hands = !a.effects.has("Block");
   const arms = hands || (!a.groups.has("ItemArms") && !a.blocked("ItemArms"));
   const gagged = [...a.effects].some(effect => /^Gag/.test(effect));
-  const tools = (pre: string) => (pre.startsWith("TargetNeeds-") ? b : a).activityItems(pre.replace(/^(Target)?Needs-/, ""))
-    .map(item => ({ item, reason: activityItemPermission(actor, target, item.group, item.name, item.property?.TypeRecord) || (a.blocked(item.group) ? "native.blocked" : null) }));
+  // 工具道具是否被其他道具遮住，由 activityItems 依 R135 的 BlockedItemTarget 遮擋圖判定。
+  const tools = (pre: string, blockedItemTarget?: string) => (pre.startsWith("TargetNeeds-") ? b : a).activityItems(pre.replace(/^(Target)?Needs-/, ""), blockedItemTarget)
+    .map(item => ({ item, reason: activityItemPermission(actor, target, item.group, item.name, item.property?.TypeRecord) }));
   const assets = (name: string, prerequisites?: ActivityPrerequisite[]) => {
-    const pre = (prerequisites ?? nativeActivities.find(activity => activity.name === name)?.prerequisites)?.find((pre): pre is string => typeof pre === "string" && /^(Target)?Needs-/.test(pre));
-    return pre ? tools(pre).map(({ item, reason }) => ({ asset: { Tag: "ActivityAsset", AssetName: item.name, GroupName: item.group }, reason })) : [];
+    const native = nativeActivities.find(activity => activity.name === name);
+    const pre = (prerequisites ?? native?.prerequisites)?.find((pre): pre is string => typeof pre === "string" && /^(Target)?Needs-/.test(pre));
+    return pre ? tools(pre, native?.blockedItemTarget).map(({ item, reason }) => ({ asset: { Tag: "ActivityAsset", AssetName: item.name, GroupName: item.group }, reason })) : [];
   };
   const kneels = (state: ReturnType<typeof appearanceState>) => ["Kneel", "KneelingSpread"].includes(state.pose.BodyLower);
-  const checkInventory = (group: string, prerequisites: ActivityPrerequisite[] = [], source: "BC" | "plugin" = "plugin"): string | null => {
+  const checkInventory = (group: string, prerequisites: ActivityPrerequisite[] = [], source: "BC" | "plugin" = "plugin", blockedItemTarget?: string): string | null => {
   group = activityGroup(group);
   const code = activityZoneCode(target, group);
   if (Number.isFinite(code) && code >= 0 && code % 10 === 0) return "native.permission";
@@ -180,7 +182,7 @@ export function createActivityContext(actor: CharacterSummary, target: Character
         allowed = wearer.hasItem("TailStraps", ["Tentacles"]) || wearer.hasItem("ItemButt", ["Tentacles"]); break;
       }
       default:
-        if (/^(Target)?Needs-/.test(pre)) allowed = tools(pre).some(candidate => !candidate.reason);
+        if (/^(Target)?Needs-/.test(pre)) allowed = tools(pre, blockedItemTarget).some(candidate => !candidate.reason);
     }
     return allowed;
   };
@@ -199,7 +201,7 @@ export function activityReason(actor: CharacterSummary, target: CharacterSummary
   const preferenceReason = activityPreferenceReason(actor, target, activity.id);
   if (preferenceReason === "native.permission") return preferenceReason;
   if (targetReason === "native.data") return targetReason;
-  const inventoryReason = checkInventory(group, activity.prerequisites, "BC");
+  const inventoryReason = checkInventory(group, activity.prerequisites, "BC", activity.blockedItemTarget);
   if (inventoryReason) return inventoryReason;
   // Local expression/arousal effects are execution limitations, not eligibility conditions.
   return targetReason || preferenceReason;
