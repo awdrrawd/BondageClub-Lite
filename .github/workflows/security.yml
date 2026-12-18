@@ -7,7 +7,7 @@ on:
   push:
     branches: [Mater]
   schedule:
-    - cron: '30 2 * * 1' # 週一 10:30 Asia/Taipei
+    - cron: '21 22 * * 5' # 週六 06:21 Asia/Taipei，避開整點排程擁擠
   workflow_dispatch:
 
 permissions:

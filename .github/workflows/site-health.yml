@@ -2,7 +2,7 @@ name: Site Health Check
 
 on:
   schedule:
-    - cron: '13 0 * * 0' # 每週日 08:13 Asia/Taipei（UTC 00:13，避開整點排程擁擠）
+    - cron: '22 22 * * 5' # 週六 06:22 Asia/Taipei，避開整點排程擁擠
   workflow_dispatch:
 
 permissions:
