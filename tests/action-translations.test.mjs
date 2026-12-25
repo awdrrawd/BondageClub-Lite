@@ -68,9 +68,15 @@ test('new translations retain source placeholders from English or the Chinese re
   for(const locale of ['de','fr','ru','uk','zh-cn','ja','ko']) {
     for(const [key,value] of Object.entries(read(locale)).filter(([key])=>actionKey(key))) {
       if(!catalogs.en[key] || !isReviewed(key)) continue;
-      const actual=JSON.stringify(tokens(value).sort());
-      const candidates=[catalogs.en[key],catalogs.zh[key]].filter(Boolean).map(v=>JSON.stringify(tokens(v).sort()));
-      assert.ok(candidates.includes(actual),`${locale}: ${key}: ${actual}`);
+      // Each language chooses its own pronoun form and may omit it, but must keep
+      // every other placeholder and never refer to a person the sources do not.
+      const required=list=>JSON.stringify(list.filter(token=>!token.includes('Pronoun')).sort());
+      const referent=token=>token.replace(/Pronoun(?:Possessive|Subject|Object|Self)/,'Pronoun');
+      const actual=tokens(value);
+      const sources=[catalogs.en[key],catalogs.zh[key]].filter(Boolean).map(tokens);
+      const allowed=sources.flat().map(referent);
+      assert.ok(sources.some(source=>required(source)===required(actual)) && actual.every(token=>allowed.includes(referent(token))),
+        `${locale}: ${key}: ${JSON.stringify(actual)}`);
     }
   }
 });
