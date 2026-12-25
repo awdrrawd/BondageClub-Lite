@@ -21,3 +21,7 @@
 - 只取文字資料，未引入 BC 遊戲執行程式、服裝圖片或人物渲染。
 - `src/action/native-data.json`：由同一本機 BC Female3DCG 定義表靜態擷取活動 ID、目標部位、前置條件與基礎身體名稱、道具效果及鎖具關係限制，供受限原生活動與牽引判定；資料權利屬 BC 原作者。
 - R132 起，`native-data.json` 與 `item-properties-data.json` 取自本機 `Bondage-College-Mirror-bondageclub` 的 Female3DCG、Female3DCGExtended、VibratorMode 與 SlaveCollar 設定。僅靜態擷取判定資料，不執行上游腳本；資料權利仍屬 BC 原作者。更新與使用界線見 [R132 相容性](r132-compatibility.md)。
+
+## BC-translation-patch
+
+- `src/translations/overrides/{zh,zh-cn}.json` 的部分 BC 中文譯文參考 BC-translation-patch 的 `translations/cn`、`cn-extra`，繁中經 OpenCC（s2twp）與用語調整。MIT，Copyright (c) 2026 Likolisu；[完整授權](licenses/BC-translation-patch-MIT.txt)。未引入 BCPlus 翻譯。
