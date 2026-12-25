@@ -33,14 +33,19 @@ function additionalTranslations(file) {
 function collectAdditional(key, english, translations) {
   for (const [locale, dictionary] of Object.entries(translations)) {
     const translated = bcTranslation(dictionary, key, english);
-    if (validTranslation(english, translated)) additionalCatalogs[locale][key] = translated;
+    if (validTranslation(english, translated, locale === 'zh-cn')) additionalCatalogs[locale][key] = translated;
   }
 }
 // Invalid upstream substitutions fall back to English instead of losing actors or item names.
-function validTranslation(english, translated) {
+// Chinese may omit a pronoun or use another form of it; rejecting that would replace Traditional text with the CN fallback.
+function validTranslation(english, translated, flexiblePronouns = false) {
   if(!translated)return false;
-  const tokens=text=>[...new Set(text.match(/\b(?:SourceCharacter|DestinationCharacter|TargetCharacter(?:Name)?|FocusAssetGroup|ActivityAsset|PrevAsset|NextAsset|(?:Target)?Pronoun(?:Possessive|Subject|Object|Self))\b/g) || [])].sort().join('|');
-  return tokens(english)===tokens(translated);
+  const tokens=text=>[...new Set(text.match(/\b(?:SourceCharacter|DestinationCharacter|TargetCharacter(?:Name)?|FocusAssetGroup|ActivityAsset|PrevAsset|NextAsset|(?:Target)?Pronoun(?:Possessive|Subject|Object|Self))\b/g) || [])].sort();
+  const expected=tokens(english), actual=tokens(translated);
+  if (!flexiblePronouns) return expected.join('|')===actual.join('|');
+  const required=list=>list.filter(token=>!token.includes('Pronoun')).join('|');
+  const referent=token=>token.replace(/Pronoun(?:Possessive|Subject|Object|Self)/,'Pronoun');
+  return required(expected)===required(actual) && actual.every(token=>expected.map(referent).includes(referent(token)));
 }
 for (const source of ['Screens/Interface', 'Assets/AssetStrings', 'Screens/Online/ChatRoom/Text_ChatRoom', 'Screens/Character/Preference/ActivityDictionary']) {
   const file = existsSync(resolve(root, source + '.csv')) ? source : (legacyTextSource(source) || source);
@@ -49,7 +54,7 @@ for (const source of ['Screens/Interface', 'Assets/AssetStrings', 'Screens/Onlin
   const cn = translation(resolve(root, file + '_CN.txt'));
   const tw = translation(resolve(root, file + '_TW.txt'));
   for (const [key, english] of csv(readFileSync(resolve(root, file + '.csv'), 'utf8'))) {
-    if (key && english) { catalog[key] = [bcTranslation(tw, key, english), bcTranslation(cn, key, english)].find(value => validTranslation(english, value)) || english; englishCatalog[key] = english; const translated=bcTranslation(ru, key, english); if(validTranslation(english,translated))russianCatalog[key]=translated; collectAdditional(key, english, translations); }
+    if (key && english) { catalog[key] = [bcTranslation(tw, key, english), bcTranslation(cn, key, english)].find(value => validTranslation(english, value, true)) || english; englishCatalog[key] = english; const translated=bcTranslation(ru, key, english); if(validTranslation(english,translated))russianCatalog[key]=translated; collectAdditional(key, english, translations); }
   }
 }
 const assetFile = existsSync(resolve(root, 'Assets/Female3DCG.csv')) ? 'Assets/Female3DCG' : 'Assets/Female3DCG/Female3DCG';

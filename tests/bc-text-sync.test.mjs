@@ -108,6 +108,29 @@ test('extractor preserves missing locales without retaining stale sources or ove
   }
 });
 
+test('extractor keeps Traditional Chinese that omits or re-forms pronouns instead of using the CN fallback', () => {
+  const root=mkdtempSync(join(tmpdir(),'bc-text-pronoun-'));
+  const write=(path,text)=>{const file=join(root,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,text);};
+  try {
+    for(const source of textSources) write(`upstream/${source}.csv`,source.endsWith('/Female3DCG')?'ItemArms,,Arms\n':'');
+    const english='SourceCharacter kicks TargetCharacter on TargetPronounPossessive foot.';
+    const missingActor='SourceCharacter waves at TargetCharacter.';
+    const selfAction='SourceCharacter licks PronounSelf.';
+    write('upstream/Screens/Interface.csv',`ActionKick,${english}\nActionWave,${missingActor}\nActionLick,${selfAction}\n`);
+    write('upstream/Screens/Interface_TW.txt',`${english}\nSourceCharacter踢了TargetCharacter的腳。\n${missingActor}\nSourceCharacter揮手。\n${selfAction}\nSourceCharacter舔PronounObject自己。\n`);
+    write('upstream/Screens/Interface_CN.txt',`${english}\nSourceCharacter踢了TargetCharacter的TargetPronounPossessive脚。\n${missingActor}\nSourceCharacter向TargetCharacter挥手。\n`);
+    const result=spawnSync(process.execPath,[resolve('scripts/build-text-catalog.mjs'),join(root,'upstream')],{cwd:root,encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    const zh=JSON.parse(readFileSync(join(root,'src/translations/bc/actions/zh.json'),'utf8'));
+    assert.equal(zh.ActionKick,'SourceCharacter踢了TargetCharacter的腳。');
+    assert.equal(zh.ActionLick,'SourceCharacter舔PronounObject自己。');
+    assert.equal(zh.ActionWave,'SourceCharacter向TargetCharacter挥手。');
+  } finally {
+    assert.equal(dirname(resolve(root)),resolve(tmpdir()));
+    rmSync(root,{recursive:true,force:true});
+  }
+});
+
 test('mirror sync rejects invalid commits before downloading files', async () => {
   const root = mkdtempSync(join(tmpdir(), 'bc-text-test-'));
   try {
