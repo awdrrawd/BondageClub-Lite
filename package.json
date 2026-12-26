@@ -40,12 +40,12 @@
     }
   },
   "devDependencies": {
-    "@babel/parser": "^8.1.7",
+    "@babel/parser": "^8.1.9",
     "fake-indexeddb": "^6.2.9",
     "happy-dom": "^21.0.4",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2",
-    "wrangler": "4.173.1"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "wrangler": "4.176.0"
   },
   "//overrides": [
     "sharp: PR47 security override. 上游相依升級後移除。",
