@@ -35,9 +35,7 @@
   },
   "overrides": {
     "sharp": "^0.35.4",
-    "engine.io-client": {
-      "ws": "^8.23.1"
-    }
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@babel/parser": "^8.1.9",
@@ -49,6 +47,6 @@
   },
   "//overrides": [
     "sharp: PR47 security override. 上游相依升級後移除。",
-    "engine.io-client.ws: PR48。engine.io-client 把 ws 釘在 ~8.21.0（有 GHSA-37g9-w4hg-h9qr）。移除條件：engine.io-client 放寬 ws 範圍後，刪掉此 override，重跑 npm install 與 npm audit --omit=dev，確認 ws 仍 >=8.23.1。"
+    "ws: 臨時 security override（取代 PR48 的 engine.io-client.ws）。8.23.3 以下有 GHSA-rx28-c24h-x234、GHSA-w7p6-25gg-jppr、GHSA-8862-65x6-997w、GHSA-25qv-j4h4-x525。TODO 移除條件：wrangler/miniflare、happy-dom、engine.io-client 不靠 override 也解析到 ws >=8.23.4 後，刪掉此 override 與本註解，重跑 npm install、npm ls ws、npm audit。"
   ]
 }
